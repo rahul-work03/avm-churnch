@@ -91,7 +91,7 @@ export const PrayerHousePageGlobal: GlobalConfig = {
               name: 'heroBannerImage',
               type: 'upload',
               relationTo: 'media',
-              label: 'Prayer House Panorama Photo',
+              label: 'Prayer House Hero Photo',
             },
             {
               name: 'heroBannerFallback',

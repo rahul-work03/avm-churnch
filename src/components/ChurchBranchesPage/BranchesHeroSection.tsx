@@ -1,45 +1,130 @@
 'use client'
 
-import React from 'react'
-import Image from 'next/image'
-import { RevealOnScroll } from '@/components/ui/reveal'
-import { BlurTextReveal } from '@/components/ui/text-reveal'
+import React, { useEffect, useMemo, useRef } from 'react'
+import dynamic from 'next/dynamic'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { EditorialSectionHeader } from '@/components/ui/editorial-section-header'
 import { SacredCanvas } from '@/components/ui/sacred-canvas'
-import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
+import { resolveBranchGlobeMarkers, type BranchItem } from './branchCoordinates'
+
+const FlagGlobe = dynamic(() => import('@/components/ui/flag-globe'), {
+  ssr: false,
+})
 
 export interface BranchesHeroSectionProps {
   heroHeaderTitle?: string | null
   heroSubtitle?: string | null
   heroDescription?: string | null
-  heroVideo?: any
+  heroVideo?: unknown
   heroVideoFallback?: string | null
   bannerVideoUrl?: string | null
-  heroBannerImage?: any
+  heroBannerImage?: unknown
   heroBannerFallback?: string | null
   heroBannerAlt?: string | null
+  headBranchTitle?: string | null
+  headBranchMapIframe?: string | null
+  nationalBranches?: BranchItem[] | null
+  internationalBranches?: BranchItem[] | null
 }
 
 export const BranchesHeroSection: React.FC<BranchesHeroSectionProps> = ({
   heroHeaderTitle = 'OUR CHURCH BRANCHES',
-  heroSubtitle = 'GLOBAL WORSHIP CENTERS',
   heroDescription = 'Connecting believers worldwide in worship, faith, and apostolic power. Locate our Apostolic Headquarters or find a church branch near you.',
-  heroVideo,
-  heroVideoFallback,
-  bannerVideoUrl,
-  heroBannerImage,
-  heroBannerFallback = '/church_branches_hero.png',
-  heroBannerAlt = 'Our Branches - Ankur Narula Ministries',
+  headBranchTitle,
+  headBranchMapIframe,
+  nationalBranches,
+  internationalBranches,
 }) => {
-  const resolvedVideoUrl = bannerVideoUrl || (heroVideo ? getMediaUrl(heroVideo, heroVideoFallback || '/church_branches_hero.mp4') : null)
-  const resolvedBannerUrl = getMediaUrl(heroBannerImage, heroBannerFallback || '/church_branches_hero.png')
-  const resolvedBannerAlt = getMediaAlt(heroBannerImage, heroBannerAlt || 'Our Branches')
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const globeStageRef = useRef<HTMLDivElement | null>(null)
+
+  const markers = useMemo(
+    () =>
+      resolveBranchGlobeMarkers({
+        nationalBranches,
+        internationalBranches,
+        headBranchTitle,
+        headBranchMapIframe,
+      }),
+    [nationalBranches, internationalBranches, headBranchTitle, headBranchMapIframe],
+  )
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger)
+
+    const sectionEl = sectionRef.current
+    const globeEl = globeStageRef.current
+    if (!sectionEl || !globeEl) return
+
+    const mm = gsap.matchMedia()
+
+    // Desktop & Tablet: starts large & close right below the header, pulling back smoothly into full view on scroll
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        globeEl,
+        {
+          scale: 1.38,
+          y: -8,
+          transformOrigin: '50% 8%',
+          force3D: true,
+        },
+        {
+          scale: 0.9,
+          y: 0,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'top top',
+            end: 'bottom 60%',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        },
+      )
+    })
+
+    // Mobile: full-bleed close-up horizon at the top, zooming into crisp full-sphere framing as you scroll
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        globeEl,
+        {
+          scale: 1.26,
+          y: -4,
+          transformOrigin: '50% 8%',
+          force3D: true,
+        },
+        {
+          scale: 0.95,
+          y: 0,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'top top',
+            end: 'bottom 65%',
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        },
+      )
+    })
+
+    return () => {
+      mm.revert()
+    }
+  }, [])
 
   return (
-    <section className="relative pt-28 pb-8 sm:pt-32 sm:pb-12 md:pt-36 md:pb-14 bg-transparent select-none" data-node-id="286:2994">
-      <SacredCanvas tone="warm-alabaster" className="py-2">
+    <section
+      ref={sectionRef}
+      className="relative pt-24 pb-4 sm:pt-32 sm:pb-8 md:pt-36 md:pb-10 bg-white select-none overflow-x-clip"
+      data-node-id="286:2994"
+    >
+      <SacredCanvas tone="pure-light" className="py-2">
         {/* Full-bleed Editorial Section Header */}
-        <div className="w-full text-center pt-2 sm:pt-4 mb-4 sm:mb-6">
+        <div className="relative z-20 w-full text-center pt-1 sm:pt-4 mb-2 sm:mb-4">
           <EditorialSectionHeader
             title={heroHeaderTitle || 'OUR CHURCH BRANCHES'}
             subtitle={heroDescription || undefined}
@@ -48,36 +133,27 @@ export const BranchesHeroSection: React.FC<BranchesHeroSectionProps> = ({
           />
         </div>
 
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Featured 1140x620 Rounded Hero Video or Photo Container */}
-          <RevealOnScroll direction="up" distance={24} duration={0.8} delay={0.15} className="mt-4 sm:mt-8 md:mt-10 max-w-[1140px] mx-auto">
-            <div className="relative w-full aspect-[16/9] rounded-[20px] sm:rounded-[28px] overflow-hidden shadow-2xl border border-slate-200/90 bg-slate-950 group">
-              {resolvedVideoUrl ? (
-                <video
-                  src={resolvedVideoUrl}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="w-full h-full object-cover object-center"
-                />
-              ) : (
-                <Image
-                  src={resolvedBannerUrl}
-                  alt={resolvedBannerAlt}
-                  fill
-                  className="object-cover object-center transition-transform duration-700 group-hover:scale-103"
-                  priority
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1140px"
-                />
-              )}
-              {/* Ambient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
-            </div>
-          </RevealOnScroll>
+        {/* Responsive Globe Stage: Zero-CLS square box scaled on the GPU by GSAP ScrollTrigger */}
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-0 sm:px-6 lg:px-8 flex justify-center">
+          <div
+            ref={globeStageRef}
+            className="w-[min(100vw,440px)] sm:w-[min(90vw,640px)] md:w-[min(86vw,760px)] aspect-square will-change-transform"
+          >
+            <FlagGlobe
+              markers={markers}
+              variant="dots"
+              className="w-full h-full"
+              altitude={0.005}
+              autoRotate={true}
+              rotationSpeed={0.16}
+              stars={false}
+              dark={false}
+              baseColor="#eef3f8"
+              glowColor="#ffffff"
+            />
+          </div>
         </div>
       </SacredCanvas>
     </section>
   )
 }
-

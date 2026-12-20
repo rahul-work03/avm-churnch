@@ -2496,12 +2496,21 @@ export interface BibleCollegePage {
   id: number;
   heroHeaderTitle?: string | null;
   heroDescription?: string | null;
+  /**
+   * Upload a video to play in the hero banner. Falls back to the Hero Photo below while loading or if no video is provided.
+   */
+  heroVideo?: (number | null) | Media;
+  /**
+   * Direct MP4/WebM URL used if no uploaded Hero Video is selected above.
+   */
+  bannerVideoUrl?: string | null;
+  heroVideoFallback?: string | null;
+  /**
+   * Displayed as the poster frame while the video loads, and as the fallback hero image when no video is set or if playback fails.
+   */
   heroBannerImage?: (number | null) | Media;
   heroBannerFallback?: string | null;
   heroBannerAlt?: string | null;
-  heroVideo?: (number | null) | Media;
-  heroVideoFallback?: string | null;
-  bannerVideoUrl?: string | null;
   heroSubtitle?: string | null;
   scenesHeaderTitle?: string | null;
   scenesRow1?:
@@ -2915,7 +2924,9 @@ export interface PrayerRequestPage {
   heroBannerFallback?: string | null;
   headingTitle?: string | null;
   headingSubtitle?: string | null;
+  showHelplineBanner?: boolean | null;
   helplineTitle?: string | null;
+  helplineSubtitle?: string | null;
   helplinePhone?: string | null;
   helplineEmail?: string | null;
   submitButtonText?: string | null;
@@ -3426,12 +3437,12 @@ export interface PrayerHousePageSelect<T extends boolean = true> {
 export interface BibleCollegePageSelect<T extends boolean = true> {
   heroHeaderTitle?: T;
   heroDescription?: T;
+  heroVideo?: T;
+  bannerVideoUrl?: T;
+  heroVideoFallback?: T;
   heroBannerImage?: T;
   heroBannerFallback?: T;
   heroBannerAlt?: T;
-  heroVideo?: T;
-  heroVideoFallback?: T;
-  bannerVideoUrl?: T;
   heroSubtitle?: T;
   scenesHeaderTitle?: T;
   scenesRow1?:
@@ -3825,7 +3836,9 @@ export interface PrayerRequestPageSelect<T extends boolean = true> {
   heroBannerFallback?: T;
   headingTitle?: T;
   headingSubtitle?: T;
+  showHelplineBanner?: T;
   helplineTitle?: T;
+  helplineSubtitle?: T;
   helplinePhone?: T;
   helplineEmail?: T;
   submitButtonText?: T;

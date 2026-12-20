@@ -796,18 +796,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 ))}
               </div>
 
-              {/* Subtotal, Shipping, Total */}
+              {/* Subtotal & Total */}
               <div className="pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-sm font-poppins text-slate-600">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="font-semibold text-slate-800">
                     ₹{activeSubtotal}.00
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Shipping Across India</span>
-                  <span className="font-semibold text-emerald-600">
-                    {shippingFee === 0 ? 'FREE' : `₹${shippingFee}.00`}
                   </span>
                 </div>
                 <div className="pt-3 border-t border-slate-200 flex justify-between text-lg font-bold text-[#003471]">

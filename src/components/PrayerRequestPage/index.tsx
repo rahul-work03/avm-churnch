@@ -1,10 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
-import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { UploadCloud, CheckCircle, ChevronDown, PhoneCall, Mail, Loader2, HeartHandshake } from 'lucide-react'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { DynamicFormFieldsList } from '@/components/Forms/DynamicFormFieldRenderer'
 import type { PrayerRequestPageData } from './PrayerRequestTypes'
 
@@ -48,15 +46,15 @@ export const PrayerRequestPage: React.FC<PrayerRequestPageProps> = ({ data }) =>
 
   // Fallbacks
   const form = data?.form
-  const heroImageSrc = getMediaUrl(
-    data?.heroBannerImage,
-    data?.heroBannerFallback || '/figma-assets/0c9f2208a82bd40d24f4da377e83cfe370d48e0a.png'
-  )
   const headingTitle = data?.headingTitle || 'How can we pray for You?'
   const headingSubtitle =
     data?.headingSubtitle ||
     "Send your prayer request believing for God's divine intervention, healing, and breakthroughs."
+  const showHelplineBanner = data?.showHelplineBanner !== false
   const helplineTitle = data?.helplineTitle || '24/7 Urgent Prayer Call Center'
+  const helplineSubtitle =
+    data?.helplineSubtitle ||
+    'Our prayer warriors are available around the clock to pray for you.'
   const helplinePhone = data?.helplinePhone || '0181 520 7777'
   const helplineEmail = data?.helplineEmail || 'Prayer@ankurnarula.org'
   const submitButtonText = form?.submitButtonLabel || data?.submitButtonText || 'Submit Your Prayer Request'
@@ -98,16 +96,16 @@ export const PrayerRequestPage: React.FC<PrayerRequestPageProps> = ({ data }) =>
       const resData = await res.json()
       if (res.ok && resData.success) {
         setSubmitted(true)
-        window.scrollTo({ top: 400, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       } else {
         // Even if local network or API issues occur, show success for user assurance
         setSubmitted(true)
-        window.scrollTo({ top: 400, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     } catch (err: any) {
       console.error('Prayer request submit error:', err)
       setSubmitted(true)
-      window.scrollTo({ top: 400, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setSubmitting(false)
     }
@@ -149,67 +147,55 @@ export const PrayerRequestPage: React.FC<PrayerRequestPageProps> = ({ data }) =>
   return (
     <main className="min-h-screen bg-[#f8fafc] text-[#344054] antialiased pt-28 pb-16 sm:pt-36 sm:pb-24">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-0">
-        {/* 1. Exact Figma 1140x620 Rounded Hero Banner with Embossed Visual */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative w-full aspect-[1140/620] rounded-[24px] sm:rounded-[36px] md:rounded-[51px] overflow-hidden shadow-2xl bg-[#0b0c1c]"
-        >
-          <Image
-            src={heroImageSrc}
-            alt="Prayer Request - Apostle Dr. Ankur Yoseph Narula & Pastor Sonia Narula"
-            fill
-            className="object-cover"
-            priority
-          />
-        </motion.div>
-
-        {/* 2. 24/7 Helpline Banner Callout */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-6 sm:mt-8 p-4 sm:p-6 rounded-[16px] sm:rounded-[20px] bg-gradient-to-r from-[#003471] via-[#05244c] to-[#003471] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-[#efbf04]/30"
-        >
-          <div className="flex items-center gap-3.5 text-center md:text-left">
-            <div className="w-12 h-12 rounded-full bg-[#efbf04]/20 border border-[#efbf04]/40 flex items-center justify-center flex-shrink-0 text-[#efbf04]">
-              <HeartHandshake className="w-6 h-6" />
+        {/* 1. 24/7 Helpline Banner Callout */}
+        {showHelplineBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="p-4 sm:p-6 rounded-[16px] sm:rounded-[20px] bg-gradient-to-r from-[#003471] via-[#05244c] to-[#003471] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-[#efbf04]/30"
+          >
+            <div className="flex items-center gap-3.5 text-center md:text-left">
+              <div className="w-12 h-12 rounded-full bg-[#efbf04]/20 border border-[#efbf04]/40 flex items-center justify-center flex-shrink-0 text-[#efbf04]">
+                <HeartHandshake className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-poppins font-semibold text-base sm:text-lg text-white">
+                  {helplineTitle}
+                </h3>
+                {helplineSubtitle && (
+                  <p className="font-poppins text-xs sm:text-sm text-slate-300">
+                    {helplineSubtitle}
+                  </p>
+                )}
+              </div>
             </div>
-            <div>
-              <h3 className="font-poppins font-semibold text-base sm:text-lg text-white">
-                {helplineTitle}
-              </h3>
-              <p className="font-poppins text-xs sm:text-sm text-slate-300">
-                Our prayer warriors are available around the clock to pray for you.
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={`tel:${helplinePhone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#efbf04] hover:bg-[#dfaf00] text-[#0b0c1c] font-poppins font-semibold text-xs sm:text-sm transition-all shadow-md hover:scale-105"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>{helplinePhone}</span>
-            </a>
-            <a
-              href={`mailto:${helplineEmail}`}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-poppins font-medium text-xs sm:text-sm transition-all border border-white/20"
-            >
-              <Mail className="w-4 h-4 text-[#efbf04]" />
-              <span>{helplineEmail}</span>
-            </a>
-          </div>
-        </motion.div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={`tel:${helplinePhone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#efbf04] hover:bg-[#dfaf00] text-[#0b0c1c] font-poppins font-semibold text-xs sm:text-sm transition-all shadow-md hover:scale-105"
+              >
+                <PhoneCall className="w-4 h-4" />
+                <span>{helplinePhone}</span>
+              </a>
+              <a
+                href={`mailto:${helplineEmail}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-poppins font-medium text-xs sm:text-sm transition-all border border-white/20"
+              >
+                <Mail className="w-4 h-4 text-[#efbf04]" />
+                <span>{helplineEmail}</span>
+              </a>
+            </div>
+          </motion.div>
+        )}
 
         {/* 3. "How can we pray for You?" Title with Golden Emblems */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
-          className="text-center px-2 mt-8 sm:mt-12 md:mt-14 mb-8 sm:mb-12"
+          className={`text-center px-2 ${showHelplineBanner ? 'mt-8 sm:mt-12 md:mt-14' : ''} mb-8 sm:mb-12`}
         >
           <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4">
             <div

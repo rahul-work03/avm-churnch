@@ -15,14 +15,15 @@ export const PrayerRequestPageGlobal: GlobalConfig = {
         if (!doc) return doc
         return {
           ...doc,
-          heroBannerFallback:
-            doc.heroBannerFallback ||
-            '/figma-assets/0c9f2208a82bd40d24f4da377e83cfe370d48e0a.png',
           headingTitle: doc.headingTitle || 'How can we pray for You?',
           headingSubtitle:
             doc.headingSubtitle ||
             "Send your prayer request believing for God's divine intervention, healing, and breakthroughs.",
           helplineTitle: doc.helplineTitle || '24/7 Urgent Prayer Call Center',
+          helplineSubtitle:
+            doc.helplineSubtitle ||
+            'Our prayer warriors are available around the clock to pray for you.',
+          showHelplineBanner: doc.showHelplineBanner ?? true,
           helplinePhone: doc.helplinePhone || '0181 520 7777',
           helplineEmail: doc.helplineEmail || 'Prayer@ankurnarula.org',
           submitButtonText: doc.submitButtonText || 'Submit Your Prayer Request',
@@ -43,7 +44,7 @@ export const PrayerRequestPageGlobal: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Hero and Header',
+          label: 'Header and Form',
           fields: [
             {
               name: 'form',
@@ -56,6 +57,7 @@ export const PrayerRequestPageGlobal: GlobalConfig = {
               type: 'upload',
               relationTo: 'media',
               label: 'Hero Banner Image (1140x620)',
+              admin: { hidden: true },
             },
             {
               name: 'heroBannerFallback',
@@ -63,6 +65,7 @@ export const PrayerRequestPageGlobal: GlobalConfig = {
               label: 'Hero Banner Fallback Image Path',
               defaultValue:
                 '/figma-assets/0c9f2208a82bd40d24f4da377e83cfe370d48e0a.png',
+              admin: { hidden: true },
             },
             {
               name: 'headingTitle',
@@ -83,10 +86,23 @@ export const PrayerRequestPageGlobal: GlobalConfig = {
           label: 'Helpline and Support',
           fields: [
             {
+              name: 'showHelplineBanner',
+              type: 'checkbox',
+              label: 'Show Helpline Banner on Prayer Request Page',
+              defaultValue: true,
+            },
+            {
               name: 'helplineTitle',
               type: 'text',
               label: 'Helpline Section Title',
               defaultValue: '24/7 Urgent Prayer Call Center',
+            },
+            {
+              name: 'helplineSubtitle',
+              type: 'textarea',
+              label: 'Helpline Subtitle / Description',
+              defaultValue:
+                'Our prayer warriors are available around the clock to pray for you.',
             },
             {
               name: 'helplinePhone',

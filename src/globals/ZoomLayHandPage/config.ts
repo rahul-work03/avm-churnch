@@ -15,9 +15,6 @@ export const ZoomLayHandPageGlobal: GlobalConfig = {
         if (!doc) return doc
         return {
           ...doc,
-          heroBannerFallback:
-            doc.heroBannerFallback ||
-            '/figma-assets/624a2b77f2c32df6de342821ffd6101999d243b9.png',
           headingTitle: doc.headingTitle || 'Zoom Lay hand',
           headingSubtitle:
             doc.headingSubtitle ||
@@ -43,7 +40,7 @@ export const ZoomLayHandPageGlobal: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Hero and Header',
+          label: 'Header and Form',
           fields: [
             {
               name: 'form',
@@ -56,6 +53,7 @@ export const ZoomLayHandPageGlobal: GlobalConfig = {
               type: 'upload',
               relationTo: 'media',
               label: 'Hero Banner Image (1140x620)',
+              admin: { hidden: true },
             },
             {
               name: 'heroBannerFallback',
@@ -63,6 +61,7 @@ export const ZoomLayHandPageGlobal: GlobalConfig = {
               label: 'Hero Banner Fallback Image Path',
               defaultValue:
                 '/figma-assets/624a2b77f2c32df6de342821ffd6101999d243b9.png',
+              admin: { hidden: true },
             },
             {
               name: 'headingTitle',

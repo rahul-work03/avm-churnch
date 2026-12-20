@@ -1,13 +1,11 @@
 'use client'
 
 import React, { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ChevronLeft, ChevronRight, Share2, Check, Sparkles, Quote, BookOpen } from 'lucide-react'
 import { Testimony, testimonialsData, getTestimonyBySlug } from '@/data/testimonialsData'
 import { TextWordReveal, BlurTextReveal, GoldBarReveal } from '@/components/ui/text-reveal'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 interface TestimonialDetailPageProps {
   slug?: string
@@ -57,14 +55,6 @@ export const TestimonialDetailPage: React.FC<TestimonialDetailPageProps> = ({
       setTimeout(() => setCopied(false), 2000)
     }
   }
-
-  const currentImageUrl = getMediaUrl(
-    currentTestimony.image,
-    currentTestimony.imageFallback ||
-      (typeof currentTestimony.image === 'string'
-        ? currentTestimony.image
-        : '/figma-assets/88fe21040a6d042f53b945fa5a996447efd6bcfd.png')
-  )
 
   return (
     <main className="min-h-screen bg-[#f8fafc] text-[#344054] antialiased pt-28 pb-16 sm:pt-36 sm:pb-24 select-none">
@@ -131,23 +121,7 @@ export const TestimonialDetailPage: React.FC<TestimonialDetailPageProps> = ({
           </div>
         </motion.div>
 
-        {/* 3. Hero Feature Poster */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full aspect-[850/593] rounded-[10px] sm:rounded-[12px] overflow-hidden shadow-2xl bg-[#0b0c1c] border border-slate-200/80 group"
-        >
-          <Image
-            src={currentImageUrl}
-            alt={currentTestimony.title || currentTestimony.person}
-            fill
-            priority
-            className="object-contain sm:object-cover object-top"
-          />
-        </motion.div>
-
-        {/* 4. Hindi Miracle Headline */}
+        {/* 3. Hindi Miracle Headline */}
         <div className="text-center px-2">
           <BlurTextReveal
             as="p"

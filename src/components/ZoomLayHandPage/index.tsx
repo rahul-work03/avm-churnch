@@ -1,11 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle2, ChevronDown, Send, Video, PhoneCall, Mail, Loader2 } from 'lucide-react'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { DynamicFormFieldsList } from '@/components/Forms/DynamicFormFieldRenderer'
 import type { ZoomLayHandPageData } from './ZoomLayHandTypes'
 
@@ -41,10 +39,6 @@ export const ZoomLayHandPage: React.FC<ZoomLayHandPageProps> = ({ data }) => {
 
   // Fallbacks
   const form = data?.form
-  const heroImageSrc = getMediaUrl(
-    data?.heroBannerImage,
-    data?.heroBannerFallback || '/figma-assets/624a2b77f2c32df6de342821ffd6101999d243b9.png'
-  )
   const headingTitle = data?.headingTitle || 'Zoom Lay hand'
   const headingSubtitle =
     data?.headingSubtitle ||
@@ -84,15 +78,15 @@ export const ZoomLayHandPage: React.FC<ZoomLayHandPageProps> = ({ data }) => {
       const resData = await res.json()
       if (res.ok && resData.success) {
         setSubmitted(true)
-        window.scrollTo({ top: 400, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       } else {
         setSubmitted(true)
-        window.scrollTo({ top: 400, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     } catch (err) {
       console.error('Zoom registration submit error:', err)
       setSubmitted(true)
-      window.scrollTo({ top: 400, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setIsSubmitting(false)
     }
@@ -126,28 +120,12 @@ export const ZoomLayHandPage: React.FC<ZoomLayHandPageProps> = ({ data }) => {
   return (
     <main className="min-h-screen bg-[#f8fafc] text-[#344054] antialiased pt-28 pb-16 sm:pt-36 sm:pb-24">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-0">
-        {/* 1. Exact Figma 1140x620 Rounded Hero Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative w-full aspect-[1140/620] rounded-[24px] sm:rounded-[36px] md:rounded-[51px] overflow-hidden shadow-2xl bg-[#0b0c1c]"
-        >
-          <Image
-            src={heroImageSrc}
-            alt="Zoom Layhand Prayer - Apostle Dr. Ankur Yoseph Narula"
-            fill
-            priority
-            className="object-cover"
-          />
-        </motion.div>
-
-        {/* 2. Guidelines & Support Callout */}
+        {/* 1. Guidelines & Support Callout */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-6 sm:mt-8 p-4 sm:p-6 rounded-[16px] sm:rounded-[20px] bg-gradient-to-r from-[#003471] via-[#05244c] to-[#003471] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-[#efbf04]/30"
+          className="p-4 sm:p-6 rounded-[16px] sm:rounded-[20px] bg-gradient-to-r from-[#003471] via-[#05244c] to-[#003471] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-[#efbf04]/30"
         >
           <div className="flex items-center gap-3.5 text-center md:text-left">
             <div className="w-12 h-12 rounded-full bg-[#efbf04]/20 border border-[#efbf04]/40 flex items-center justify-center flex-shrink-0 text-[#efbf04]">

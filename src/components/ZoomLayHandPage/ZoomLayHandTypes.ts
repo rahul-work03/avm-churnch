@@ -1,7 +1,5 @@
 export interface ZoomLayHandPageData {
   id?: number | string
-  heroBannerImage?: any
-  heroBannerFallback?: string | null
   headingTitle?: string | null
   headingSubtitle?: string | null
   guidelinesTitle?: string | null

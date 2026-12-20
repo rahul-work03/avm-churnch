@@ -88,10 +88,44 @@ export const BibleCollegePageGlobal: GlobalConfig = {
                 "Welcome to a place where the Word of God comes alive and transforms lives from within. Here, you will be abided in truth, strengthened in faith, and equipped with spiritual wisdom to walk in God's purpose. Through dedicated teaching, revelation, and guidance, you will grow deeper in your relationship with Christ and discover the power of His Word working in your life. This is more than learning—it is a journey of becoming who God has called you to be.",
             },
             {
+              name: 'heroVideo',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Hero Video (Primary - MP4 / WebM)',
+              filterOptions: {
+                mimeType: { contains: 'video' },
+              },
+              admin: {
+                description:
+                  'Upload a video to play in the hero banner. Falls back to the Hero Photo below while loading or if no video is provided.',
+              },
+            },
+            {
+              name: 'bannerVideoUrl',
+              type: 'text',
+              label: 'External Banner Video Stream URL (Optional)',
+              admin: {
+                description:
+                  'Direct MP4/WebM URL used if no uploaded Hero Video is selected above.',
+              },
+            },
+            {
+              name: 'heroVideoFallback',
+              type: 'text',
+              label: 'Fallback Hero Video Path (Optional MP4/WebM)',
+            },
+            {
               name: 'heroBannerImage',
               type: 'upload',
               relationTo: 'media',
-              label: 'Bible College Hero Photo',
+              label: 'Bible College Hero Photo (Fallback & Video Poster)',
+              filterOptions: {
+                mimeType: { contains: 'image' },
+              },
+              admin: {
+                description:
+                  'Displayed as the poster frame while the video loads, and as the fallback hero image when no video is set or if playback fails.',
+              },
             },
             {
               name: 'heroBannerFallback',
@@ -106,25 +140,9 @@ export const BibleCollegePageGlobal: GlobalConfig = {
               defaultValue: 'Bible College - Ankur Narula Ministries',
             },
             {
-              name: 'heroVideo',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'Hero Video (Optional - overrides image if provided)',
-            },
-            {
-              name: 'heroVideoFallback',
-              type: 'text',
-              label: 'Hero Video Fallback URL (Optional MP4/WebM)',
-            },
-            {
-              name: 'bannerVideoUrl',
-              type: 'text',
-              label: 'External Banner Video Stream URL (Optional)',
-            },
-            {
               name: 'heroSubtitle',
               type: 'text',
-              label: 'Subtitle Under Hero Photo',
+              label: 'Subtitle Under Hero Video / Photo',
               defaultValue:
                 'Equipping believers with the Word of God to walk in truth, power, and purpose.',
             },

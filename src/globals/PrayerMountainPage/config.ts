@@ -194,7 +194,7 @@ export const PrayerMountainPageGlobal: GlobalConfig = {
               name: 'heroBannerImage',
               type: 'upload',
               relationTo: 'media',
-              label: 'Mountain Panorama Photo',
+              label: 'Prayer Mountain Hero Photo',
             },
             {
               name: 'heroBannerFallback',
