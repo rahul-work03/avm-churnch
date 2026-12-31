@@ -126,6 +126,7 @@ export const BranchesHeroSection: React.FC<BranchesHeroSectionProps> = ({
         {/* Full-bleed Editorial Section Header */}
         <div className="relative z-20 w-full text-center pt-1 sm:pt-4 mb-2 sm:mb-4">
           <EditorialSectionHeader
+            as="h1"
             title={heroHeaderTitle || 'OUR CHURCH BRANCHES'}
             subtitle={heroDescription || undefined}
             variant="editorial"

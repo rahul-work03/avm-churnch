@@ -3,15 +3,18 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { ZoomLayHandPage } from '@/components/ZoomLayHandPage'
+import { buildPageMetadata } from '@/utilities/seo'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Zoom Lay Hand Prayer | The Church of Signs and Wonders',
   description:
     'Register for the Zoom Lay Hand Prayer with Apostle Dr. Ankur Yoseph Narula at The Church of Signs and Wonders (Ankur Narula Ministries).',
-}
+  path: '/zoom-lay-hand',
+  image: '/zoom_lay_hand.png',
+})
 
 export default async function Page() {
   let zoomPageData = null

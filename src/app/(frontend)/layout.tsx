@@ -13,7 +13,18 @@ import { ScrollToTop } from '@/components/ui/scroll-to-top'
 import { SacredCursor } from '@/components/ui/sacred-cursor'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
+import { OrganizationJsonLd } from '@/components/SEO/JsonLd'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_KEYWORDS,
+  DEFAULT_OG_IMAGE,
+  FAVICON_VERSION,
+  FULL_SITE_TITLE,
+  resolveAbsoluteUrl,
+  SITE_NAME,
+  TWITTER_HANDLE,
+} from '@/utilities/seo'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
@@ -46,6 +57,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: 'cover',
+  themeColor: '#0b0c1c',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -66,13 +78,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body
         suppressHydrationWarning
         className="bg-[#fdfbf3] text-[#0b0c1c] min-h-[100vh] flex flex-col antialiased overflow-x-clip w-full max-w-[100vw]"
       >
+        <OrganizationJsonLd />
         <Providers>
           <AdminBar
             adminBarProps={{
@@ -95,10 +106,60 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
+  applicationName: SITE_NAME,
+  title: {
+    default: FULL_SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: DEFAULT_KEYWORDS,
+  authors: [{ name: 'Apostle Dr. Ankur Yoseph Narula' }, { name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: resolveAbsoluteUrl('/'),
+  },
+  icons: {
+    icon: [
+      { url: `/favicon.ico?v=${FAVICON_VERSION}`, sizes: '48x48', type: 'image/x-icon' },
+      { url: `/favicon-32x32.png?v=${FAVICON_VERSION}`, sizes: '32x32', type: 'image/png' },
+      { url: `/favicon-16x16.png?v=${FAVICON_VERSION}`, sizes: '16x16', type: 'image/png' },
+      { url: `/favicon.svg?v=${FAVICON_VERSION}`, type: 'image/svg+xml' },
+    ],
+    shortcut: [`/favicon.ico?v=${FAVICON_VERSION}`],
+    apple: [
+      {
+        url: `/apple-touch-icon.png?v=${FAVICON_VERSION}`,
+        sizes: '180x180',
+        type: 'image/png',
+      },
+    ],
+  },
+  manifest: '/manifest.webmanifest',
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
-    creator: '@payloadcms',
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+    title: FULL_SITE_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [resolveAbsoluteUrl(DEFAULT_OG_IMAGE)],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 }
 

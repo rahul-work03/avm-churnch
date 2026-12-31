@@ -1,22 +1,34 @@
 import type { Metadata } from 'next'
-import { getServerSideURL } from './getURL'
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  FULL_SITE_TITLE,
+  resolveAbsoluteUrl,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from './seo'
 
-const defaultOpenGraph: Metadata['openGraph'] = {
+const getDefaultOpenGraph = (): Metadata['openGraph'] => ({
   type: 'website',
-  description: 'An open-source website built with Payload and Next.js.',
+  locale: 'en_IN',
+  description: DEFAULT_DESCRIPTION,
   images: [
     {
-      url: `${getServerSideURL()}/website-template-OG.webp`,
+      url: resolveAbsoluteUrl(DEFAULT_OG_IMAGE),
+      width: 1200,
+      height: 630,
+      alt: FULL_SITE_TITLE,
     },
   ],
-  siteName: 'Payload Website Template',
-  title: 'Payload Website Template',
-}
+  siteName: `${SITE_NAME} — ${SITE_TAGLINE}`,
+  title: FULL_SITE_TITLE,
+})
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {
+  const defaults = getDefaultOpenGraph()
   return {
-    ...defaultOpenGraph,
+    ...defaults,
     ...og,
-    images: og?.images ? og.images : defaultOpenGraph.images,
+    images: og?.images ? og.images : defaults?.images,
   }
 }

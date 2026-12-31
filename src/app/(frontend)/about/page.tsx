@@ -1,17 +1,19 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { AboutPage } from '@/components/AboutPage'
+import { buildPageMetadata } from '@/utilities/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'About Us | Ankur Narula Ministries',
   description:
     'The Church of Signs and Wonders (Ankur Narula Ministries) is a global revival ministry founded in 2004 in Punjab, India, led by Apostle Dr. Ankur Yoseph Narula and Pastor Sonia Yoseph Narula.',
-}
+  path: '/about',
+})
 
 export default async function Page() {
   let aboutData = null

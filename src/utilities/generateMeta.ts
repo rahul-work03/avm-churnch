@@ -2,15 +2,15 @@ import type { Metadata } from 'next'
 
 import type { Media, Page, Post, Config } from '../payload-types'
 
-import { mergeOpenGraph } from './mergeOpenGraph'
+import { buildPageMetadata, DEFAULT_OG_IMAGE, FULL_SITE_TITLE, SITE_NAME } from './seo'
 import { getServerSideURL } from './getURL'
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
+export const getDocImageURL = (image?: Media | Config['db']['defaultIDType'] | null): string => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/website-template-OG.webp'
+  let url = `${serverUrl}${DEFAULT_OG_IMAGE}`
 
-  if (image && typeof image === 'object' && 'url' in image) {
+  if (image && typeof image === 'object' && 'url' in image && image.url) {
     const ogUrl = image.sizes?.og?.url
 
     url = ogUrl ? serverUrl + ogUrl : serverUrl + image.url
@@ -21,29 +21,41 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 
 export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
+  collection?: 'pages' | 'posts'
 }): Promise<Metadata> => {
-  const { doc } = args
+  const { doc, collection = 'pages' } = args
 
-  const ogImage = getImageURL(doc?.meta?.image)
+  const ogImage = getDocImageURL(doc?.meta?.image)
 
-  const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | Payload Website Template'
-    : 'Payload Website Template'
+  const rawTitle = doc?.meta?.title || doc?.title
+  const title = rawTitle ? `${rawTitle} | ${SITE_NAME}` : FULL_SITE_TITLE
 
-  return {
-    description: doc?.meta?.description,
-    openGraph: mergeOpenGraph({
-      description: doc?.meta?.description || '',
-      images: ogImage
-        ? [
-            {
-              url: ogImage,
-            },
-          ]
-        : undefined,
-      title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
-    }),
+  const rawSlug =
+    typeof doc?.slug === 'string'
+      ? doc.slug
+      : Array.isArray(doc?.slug)
+        ? (doc.slug as string[]).join('/')
+        : ''
+
+  const canonicalPath =
+    collection === 'posts'
+      ? rawSlug
+        ? `/posts/${rawSlug}`
+        : '/posts'
+      : !rawSlug || rawSlug === 'home'
+        ? '/'
+        : `/${rawSlug}`
+
+  return buildPageMetadata({
     title,
-  }
+    description: doc?.meta?.description,
+    path: canonicalPath,
+    image: ogImage,
+    type: collection === 'posts' ? 'article' : 'website',
+    publishedTime:
+      collection === 'posts' && doc && 'publishedAt' in doc && doc.publishedAt
+        ? doc.publishedAt
+        : undefined,
+    modifiedTime: doc?.updatedAt || undefined,
+  })
 }

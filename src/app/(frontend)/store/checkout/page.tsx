@@ -3,14 +3,18 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { CheckoutPage } from '@/components/StorePage/CheckoutPage'
+import { buildPageMetadata } from '@/utilities/seo'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'Secure Checkout | Ministry Store',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Secure Checkout | Ministry Store — Ankur Narula Ministries',
   description:
     'Complete your order for anointed books and ministry resources via our secure payment gateway.',
-}
+  path: '/store/checkout',
+  noIndex: true,
+  follow: false,
+})
 
 interface PageProps {
   searchParams: Promise<{

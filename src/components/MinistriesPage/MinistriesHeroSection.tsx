@@ -61,7 +61,7 @@ export const MinistriesHeroSection: React.FC<MinistriesHeroSectionProps> = ({
               {/* Pill Badge */}
               <div className="inline-flex items-center justify-center bg-[#071d36]/90 backdrop-blur-md border border-[#d4af37]/60 rounded-full px-4 py-1.5 sm:px-7 sm:py-2 shadow-lg">
                 <TextWordReveal
-                  as="span"
+                  as="h1"
                   delay={0.25}
                   staggerDelay={0.05}
                   className="font-philosopher font-bold text-white text-sm sm:text-2xl md:text-3xl lg:text-[32px] tracking-wider uppercase drop-shadow inline-block"

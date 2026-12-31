@@ -3,6 +3,7 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
+import { buildPageMetadata } from '@/utilities/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -69,9 +70,13 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
-  return {
-    title: `Payload Website Template Posts Page ${pageNumber || ''}`,
-  }
+  const pageLabel = pageNumber ? ` — Page ${pageNumber}` : ''
+  return buildPageMetadata({
+    title: `Articles & Teachings${pageLabel} | Ankur Narula Ministries`,
+    description:
+      'Browse paginated biblical teachings, ministry updates, and articles from Ankur Narula Ministries (The Church of Signs and Wonders).',
+    path: pageNumber && pageNumber !== '1' ? `/posts/page/${pageNumber}` : '/posts',
+  })
 }
 
 export async function generateStaticParams() {

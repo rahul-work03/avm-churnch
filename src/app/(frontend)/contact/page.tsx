@@ -3,15 +3,18 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ContactPage } from '@/components/ContactPage'
+import { buildPageMetadata } from '@/utilities/seo'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Contact Us | Ankur Narula Ministries',
   description:
     'Contact Ankur Narula Ministries (The Church of Signs and Wonders). Send your prayer requests, general inquiries, hospital prayer line requests, emergency prayers, or locate our church in Jalandhar, Punjab.',
-}
+  path: '/contact',
+  image: '/contact_us_hero.png',
+})
 
 export default async function Page() {
   let data = null

@@ -11,7 +11,8 @@ import RichText from '@/components/RichText'
 import type { Post } from '@/payload-types'
 
 import { PostHero } from '@/heros/PostHero'
-import { generateMeta } from '@/utilities/generateMeta'
+import { ArticleJsonLd } from '@/components/SEO/JsonLd'
+import { generateMeta, getDocImageURL } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
@@ -54,6 +55,14 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   return (
     <article className="pt-16 pb-16">
+      <ArticleJsonLd
+        title={post.title}
+        description={post.meta?.description}
+        slug={post.slug || decodedSlug}
+        image={getDocImageURL(post.meta?.image)}
+        publishedAt={post.publishedAt}
+        updatedAt={post.updatedAt}
+      />
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -84,7 +93,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryPostBySlug({ slug: decodedSlug })
 
-  return generateMeta({ doc: post })
+  return generateMeta({ doc: post, collection: 'posts' })
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {

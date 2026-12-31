@@ -5,6 +5,8 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { TestimonialDetailPage } from '@/components/TestimonialDetailPage'
 import { testimonialsData, getTestimonyBySlug } from '@/data/testimonialsData'
+import { buildPageMetadata } from '@/utilities/seo'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
@@ -111,15 +113,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   if (!testimony) {
-    return {
+    return buildPageMetadata({
       title: 'Testimony Not Found | The Church of Signs and Wonders',
-    }
+      path: '/testimonials',
+      noIndex: true,
+    })
   }
 
-  return {
+  const canonicalSlug = cleanSlug(testimony.slug) || cleanSlug(slug) || slug
+  const testimonyImage = getMediaUrl(testimony.image, testimony.imageFallback || '')
+
+  return buildPageMetadata({
     title: `${testimony.person} - ${testimony.category || 'Testimony'} | The Church of Signs and Wonders`,
-    description: testimony.shortDescription || testimony.hindiHeadline,
-  }
+    description: testimony.shortDescription || testimony.englishHeadline || testimony.hindiHeadline,
+    path: `/testimonials/${canonicalSlug}`,
+    image: testimonyImage || undefined,
+    type: 'article',
+  })
 }
 
 export default async function Page({ params }: PageProps) {

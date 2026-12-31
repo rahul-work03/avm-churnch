@@ -41,6 +41,7 @@ export const SophiaInstituteHeroSection: React.FC<SophiaInstituteHeroSectionProp
         {/* Full-bleed Editorial Section Header */}
         <div className="w-full text-center pt-2 sm:pt-4 mb-4 sm:mb-6">
           <EditorialSectionHeader
+            as="h1"
             title={headerTitle}
             subtitle={description}
             variant="editorial"

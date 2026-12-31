@@ -5,6 +5,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import { Search } from '@/search/Component'
+import { buildPageMetadata } from '@/utilities/seo'
 import PageClient from './page.client'
 import { CardPostData } from '@/components/Card'
 
@@ -87,7 +88,12 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 }
 
 export function generateMetadata(): Metadata {
-  return {
-    title: `Payload Website Template Search`,
-  }
+  return buildPageMetadata({
+    title: 'Search | Ankur Narula Ministries',
+    description:
+      'Search articles, teachings, and resources across Ankur Narula Ministries (The Church of Signs and Wonders).',
+    path: '/search',
+    noIndex: true,
+    follow: true,
+  })
 }

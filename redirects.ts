@@ -1,23 +1,16 @@
 import type { NextConfig } from 'next'
 
 export const redirects: NextConfig['redirects'] = async () => {
-  const internetExplorerRedirect = {
-    destination: '/ie-incompatible.html',
-    has: [
-      {
-        type: 'header' as const,
-        key: 'user-agent',
-        value: '(.*Trident.*)', // all ie browsers
-      },
-    ],
-    permanent: false,
-    source: '/:path((?!ie-incompatible.html$).*)', // all pages except the incompatibility page
-  }
-
   const churchBranchesRedirect = {
     destination: '/branches',
     permanent: true,
     source: '/church-branches',
+  }
+
+  const termsRedirect = {
+    destination: '/terms-and-conditions',
+    permanent: true,
+    source: '/terms',
   }
 
   const shippingRedirect = {
@@ -32,5 +25,5 @@ export const redirects: NextConfig['redirects'] = async () => {
     source: '/cancellation-and-refund',
   }
 
-  return [internetExplorerRedirect, churchBranchesRedirect, shippingRedirect, refundRedirect]
+  return [churchBranchesRedirect, termsRedirect, shippingRedirect, refundRedirect]
 }

@@ -10,6 +10,7 @@ export interface SendEmailOptions extends EmailRecipientOptions {
   subject: string
   html: string
   text?: string
+  replyTo?: string
 }
 
 function parseEmailList(input?: string | string[]): string[] {
@@ -30,19 +31,27 @@ function getEmailAuth() {
   const rawUser = process.env.EMAIL_HOST_USER || ''
   const parsedUsers = parseEmailList(rawUser)
   const authUser = parsedUsers[0] || ''
-  const authPass = process.env.EMAIL_HOST_PASSWORD || ''
+  // Google displays 16-character App Passwords with spaces (e.g. "abcd efgh ijkl mnop");
+  // strip all whitespace automatically so pasted App Passwords authenticate cleanly.
+  const authPass = (process.env.EMAIL_HOST_PASSWORD || '').replace(/\s+/g, '')
   return { authUser, authPass, allUsers: parsedUsers }
 }
 
 /**
- * Creates or retrieves a nodemailer transporter.
+ * Creates or retrieves a nodemailer transporter configured for Google App Passwords over TLS.
  */
 function createTransporter() {
   const { authUser, authPass } = getEmailAuth()
+  const host = (process.env.EMAIL_SMTP_HOST || 'smtp.gmail.com').trim()
+  const port = Number(process.env.EMAIL_SMTP_PORT || 465)
+  const secure = process.env.EMAIL_SMTP_SECURE
+    ? process.env.EMAIL_SMTP_SECURE.toLowerCase() === 'true'
+    : port === 465
 
-  // Use Gmail service with App Passwords by default
   return nodemailer.createTransport({
-    service: 'gmail',
+    host,
+    port,
+    secure,
     auth: {
       user: authUser,
       pass: authPass,
@@ -65,7 +74,11 @@ export async function sendEmailNotification(options: SendEmailOptions): Promise<
   // Determine From address
   const from =
     process.env.DEFAULT_FROM_EMAIL ||
-    (authUser ? `Ankur Narula Ministries <${authUser}>` : 'Ankur Narula Ministries <no-reply@ankurnarulaministries.com>')
+    (authUser
+      ? `Ankur Narula Ministries <${authUser}>`
+      : 'Ankur Narula Ministries <no-reply@ankurnarula.org>')
+
+  const replyTo = options.replyTo?.trim() || undefined
 
   // Resolve To recipients
   const defaultTo = parseEmailList(process.env.EMAIL_TO || allUsers.join(','))
@@ -90,6 +103,7 @@ export async function sendEmailNotification(options: SendEmailOptions): Promise<
     console.log('📧 [EMAIL NOTIFICATION - CONSOLE BACKEND]')
     console.log('='.repeat(70))
     console.log(`From   : ${from}`)
+    if (replyTo) console.log(`ReplyTo: ${replyTo}`)
     console.log(`To     : ${toList.length > 0 ? toList.join(', ') : '(no recipient specified)'}`)
     if (ccList.length > 0) console.log(`Cc     : ${ccList.join(', ')}`)
     if (bccList.length > 0) console.log(`Bcc    : ${bccList.join(', ')}`)
@@ -109,6 +123,7 @@ export async function sendEmailNotification(options: SendEmailOptions): Promise<
     const transporter = createTransporter()
     const info = await transporter.sendMail({
       from,
+      replyTo,
       to: toList.join(', '),
       cc: ccList.length > 0 ? ccList.join(', ') : undefined,
       bcc: bccList.length > 0 ? bccList.join(', ') : undefined,
@@ -462,7 +477,12 @@ function wrapProductionEmail({
 // 1. Prayer Request Email Template
 // -------------------------------------------------------------
 
-export function renderPrayerRequestEmail(data: PrayerRequestEmailData): { subject: string; html: string; text: string } {
+export function renderPrayerRequestEmail(data: PrayerRequestEmailData): {
+  subject: string
+  html: string
+  text: string
+  replyTo?: string
+} {
   const fullName = [data.firstName, data.lastName].filter(Boolean).join(' ') || 'Anonymous Believer'
   const subject = `[Prayer Request] New Submission from ${fullName}`
   const nowIst = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
@@ -544,14 +564,19 @@ ${data.comments || 'N/A'}
 Submitted: ${nowIst}
   `.trim()
 
-  return { subject, html, text }
+  return { subject, html, text, replyTo: data.email?.trim() || undefined }
 }
 
 // -------------------------------------------------------------
 // 2. Zoom Lay Hand Registration Email Template
 // -------------------------------------------------------------
 
-export function renderZoomRegistrationEmail(data: ZoomRegistrationEmailData): { subject: string; html: string; text: string } {
+export function renderZoomRegistrationEmail(data: ZoomRegistrationEmailData): {
+  subject: string
+  html: string
+  text: string
+  replyTo?: string
+} {
   const name = data.firstName || 'Registrant'
   const subject = `[Zoom Lay Hand] New Registration from ${name}`
   const nowIst = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
@@ -638,14 +663,19 @@ ${data.additionalComments || 'N/A'}
 Submitted: ${nowIst}
   `.trim()
 
-  return { subject, html, text }
+  return { subject, html, text, replyTo: data.email?.trim() || undefined }
 }
 
 // -------------------------------------------------------------
 // 3. Contact Us Email Template
 // -------------------------------------------------------------
 
-export function renderContactUsEmail(data: ContactUsEmailData): { subject: string; html: string; text: string } {
+export function renderContactUsEmail(data: ContactUsEmailData): {
+  subject: string
+  html: string
+  text: string
+  replyTo?: string
+} {
   const fullName = [data.firstName, data.lastName].filter(Boolean).join(' ') || 'Website Visitor'
   const subject = `[Contact Us] New Message from ${fullName}`
   const nowIst = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
@@ -695,7 +725,7 @@ ${data.message || 'N/A'}
 Submitted: ${nowIst}
   `.trim()
 
-  return { subject, html, text }
+  return { subject, html, text, replyTo: data.email?.trim() || undefined }
 }
 
 // -------------------------------------------------------------

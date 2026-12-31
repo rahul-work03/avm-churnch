@@ -1,0 +1,12 @@
+/* MINISTRY */
+Organization: Ankur Narula Ministries — The Church of Signs and Wonders
+Leadership: Apostle Dr. Ankur Yoseph Narula & Pastor Sonia Yoseph Narula
+Headquarters: Khambra, Near TV Tower, Nakodar Road, Jalandhar, Punjab 144026, India
+Website: https://ankurnarula.org
+Contact: info@ankurnarula.org
+Phone: +91-181-520-7777
+
+/* SITE */
+Standards: HTML5, CSS3, Schema.org JSON-LD, OpenGraph, XML Sitemaps, RFC 9116
+Platform: Next.js 15, React 19, Payload CMS 3, TypeScript, Tailwind CSS
+Language: English (en-IN)

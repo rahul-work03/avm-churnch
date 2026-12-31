@@ -11,6 +11,7 @@ export interface EditorialSectionHeaderProps {
   subtitle?: string
   variant?: 'editorial' | 'plaque' | 'atmospheric'
   align?: 'center' | 'left'
+  as?: 'h1' | 'h2'
   className?: string
   titleClassName?: string
   delay?: number
@@ -22,6 +23,7 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
   subtitle,
   variant = 'editorial',
   align = 'center',
+  as: HeadingTag = 'h2',
   className = '',
   titleClassName = '',
   delay = 0.1,
@@ -50,9 +52,9 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
                 {eyebrow}
               </p>
             )}
-            <h2 className={`font-philosopher font-bold text-white text-base sm:text-xl md:text-[26px] lg:text-[30px] leading-tight tracking-tight ${titleClassName}`}>
+            <HeadingTag className={`font-philosopher font-bold text-white text-base sm:text-xl md:text-[26px] lg:text-[30px] leading-tight tracking-tight ${titleClassName}`}>
               {title}
-            </h2>
+            </HeadingTag>
           </div>
 
           {/* Decorative Gold Side Wing - Right (Extends flush to the right edge) */}
@@ -88,7 +90,7 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
                 </p>
               )}
               <TextWordReveal
-                as="h2"
+                as={HeadingTag}
                 delay={delay}
                 staggerDelay={0.035}
                 className={`font-philosopher font-bold text-white text-base sm:text-2xl md:text-[30px] lg:text-[34px] tracking-tight uppercase leading-tight text-center ${titleClassName}`}
@@ -149,7 +151,7 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
           <GoldEmblem size="md" />
 
           <TextWordReveal
-            as="h2"
+            as={HeadingTag}
             delay={delay}
             staggerDelay={0.035}
             className={`font-philosopher font-bold text-[#122f4a] text-lg sm:text-2xl md:text-[30px] lg:text-[34px] tracking-tight leading-tight text-center ${titleClassName}`}

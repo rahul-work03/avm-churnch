@@ -27,6 +27,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Provide build-time fallback environment variables for static route compilation
+ARG NEXT_PUBLIC_SERVER_URL=https://ankurnarula.org
+ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ENV PAYLOAD_SECRET=build_time_payload_secret_key_minimum_32_chars_long

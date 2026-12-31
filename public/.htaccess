@@ -1,0 +1,122 @@
+# ==============================================================================
+# Ankur Narula Ministries (https://ankurnarula.org)
+# Apache / LiteSpeed / cPanel .htaccess — Mail Pass-Through, Canonical SEO,
+# Security Hardening & Next.js (:3000) Reverse-Proxy Compatibility
+# ==============================================================================
+
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# ------------------------------------------------------------------------------
+# 1. Custom Proxy / Upstream Maintenance Error Pages
+#    (404 & 500 inside the app are rendered by Next.js branded not-found/error
+#     boundaries; 502 & 503 catch brief Node/Docker container restarts cleanly.)
+# ------------------------------------------------------------------------------
+ErrorDocument 502 /errors/502.html
+ErrorDocument 503 /errors/503.html
+
+# ------------------------------------------------------------------------------
+# 2. MIME Types & UTF-8 Encoding for SEO & Mail Discovery Text/XML Files
+# ------------------------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddDefaultCharset UTF-8
+  AddType text/plain .txt
+  AddType application/xml .xml
+  AddType application/manifest+json .webmanifest
+  AddType image/x-icon .ico
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 3. Protect Sensitive Configs, Databases & Block Rogue PHP Mail-Relay Scanners
+#    (Application emails send securely via Node.js + Google App Passwords over
+#     TLS smtp.gmail.com:465 — no PHP mail scripts are permitted.)
+# ------------------------------------------------------------------------------
+<FilesMatch "(^\.env|^\.git|payload\.db|Dockerfile|docker-compose|package(-lock)?\.json|tsconfig.*\.json|\.sqlite3?$|\.log$|\.sql$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(php|phtml|php[3-8]|phar)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ------------------------------------------------------------------------------
+# 4. Mail Routing, Canonical HTTPS / non-www & Reverse-Proxy Rules
+# ------------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 4A. Never intercept ACME SSL certificate validation, MTA-STS, Mail AutoConfig,
+  #     AutoDiscover, Security.txt, or cPanel / Server Mail directories.
+  RewriteCond %{REQUEST_URI} ^/\.well-known/(acme-challenge|autoconfig|mta-sts\.txt|security\.txt) [NC,OR]
+  RewriteCond %{REQUEST_URI} ^/(autodiscover|AutoDiscover)(/|$) [NC,OR]
+  RewriteCond %{REQUEST_URI} ^/(cpanel|whm|mailman|pipermail)(/|$) [NC]
+  RewriteRule ^ - [L]
+
+  # 4B. Never hijack dedicated mail / webmail / SMTP / IMAP subdomains
+  #     (e.g. mail.ankurnarula.org, webmail.ankurnarula.org, mta-sts.ankurnarula.org)
+  RewriteCond %{HTTP_HOST} ^(mail|webmail|smtp|imap|pop|pop3|autodiscover|autoconfig|mta-sts|cpanel)\. [NC]
+  RewriteRule ^ - [L]
+
+  # 4C. Convenience /webmail & /mail shortcut -> Gmail / Google Mail Portal
+  #     (Using Google App Passwords / Google Mail; swap to https://ankurnarula.org:2096
+  #      if accessing cPanel Webmail directly.)
+  RewriteRule ^(webmail|mail)/?$ https://mail.google.com/ [R=302,L,NC]
+
+  # 4D. Canonical Host & HTTPS Enforcement -> https://ankurnarula.org (non-www)
+  #     Uses 308 for POST/PUT/PATCH/DELETE so /api/contact, /api/prayer-request,
+  #     /api/zoom-registration, and /api/store/* webhooks NEVER drop their JSON body!
+  RewriteCond %{REQUEST_METHOD} ^(POST|PUT|PATCH|DELETE)$ [NC]
+  RewriteCond %{HTTPS} !=on [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.ankurnarula\.org$ [NC]
+  RewriteRule ^ https://ankurnarula.org%{REQUEST_URI} [R=308,L]
+
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD|OPTIONS)$ [NC]
+  RewriteCond %{HTTPS} !=on [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.ankurnarula\.org$ [NC]
+  RewriteRule ^ https://ankurnarula.org%{REQUEST_URI} [R=301,L]
+
+  # 4E. Serve existing static public files directly (favicons, og-image, llms.txt,
+  #     humans.txt, errors/502.html, errors/503.html) without hitting Node.
+  RewriteCond %{REQUEST_URI} !^/$
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # 4F. Reverse-Proxy all dynamic pages, sitemaps, robots.txt & /api/* mail endpoints
+  #     to the running Next.js standalone server on 127.0.0.1:3000 (when mod_proxy is active).
+  <IfModule mod_proxy.c>
+    RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
+  </IfModule>
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 5. Security, API Mail No-Cache & Static Asset Performance Headers
+# ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+
+  # Ensure mail & payment API responses are never cached by proxy intermediaries
+  <If "%{REQUEST_URI} =~ m#^/api/#">
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  </If>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>

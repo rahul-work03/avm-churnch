@@ -70,7 +70,7 @@ const DEFAULT_MINISTRIES: MinistryCardItem[] = [
     title: 'CHURCH BRANCHES',
     subtitle: 'Connect with a church branch near you.',
     imageFallback: '/ministries/church_branches.png',
-    linkUrl: '/church-branches',
+    linkUrl: '/branches',
     buttonLabel: 'Learn More',
   },
   {

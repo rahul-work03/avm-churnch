@@ -5,6 +5,9 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ProductDetailPage } from '@/components/StorePage/ProductDetailPage'
 import type { ProductItem } from '@/components/StorePage/StoreTypes'
+import { ProductJsonLd } from '@/components/SEO/JsonLd'
+import { buildPageMetadata } from '@/utilities/seo'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 interface PageProps {
   params: Promise<{
@@ -76,10 +79,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const product = result.docs?.[0]
     if (product) {
-      return {
-        title: `${product.title} | Ministry Store`,
-        description: product.description || 'Spiritual resource by Apostle Dr. Ankur Yoseph Narula.',
-      }
+      const canonicalSlug = product.slug || slug
+      const productImage = getMediaUrl(product.image, product.imageFallback || '')
+      return buildPageMetadata({
+        title: `${product.title} | Ministry Store — Ankur Narula Ministries`,
+        description:
+          product.description || 'Spiritual resource by Apostle Dr. Ankur Yoseph Narula.',
+        path: `/store/${canonicalSlug}`,
+        image: productImage || undefined,
+      })
     }
   } catch {
     // fallback below
@@ -87,16 +95,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const fallback = DEFAULT_PRODUCTS[slug]
   if (fallback) {
-    return {
-      title: `${fallback.title} | Ministry Store`,
+    return buildPageMetadata({
+      title: `${fallback.title} | Ministry Store — Ankur Narula Ministries`,
       description: fallback.description || 'Spiritual resource by Apostle Dr. Ankur Yoseph Narula.',
-    }
+      path: `/store/${fallback.slug}`,
+      image: fallback.imageFallback || undefined,
+    })
   }
 
-  return {
-    title: 'Product Details | Ministry Store',
+  return buildPageMetadata({
+    title: 'Product Details | Ministry Store — Ankur Narula Ministries',
     description: 'Explore spiritual books and resources from The Church of Signs and Wonders.',
-  }
+    path: `/store/${slug}`,
+  })
 }
 
 export const dynamic = 'force-dynamic'
@@ -161,5 +172,24 @@ export default async function Page({ params }: PageProps) {
     }
   }
 
-  return <ProductDetailPage product={product} relatedProducts={relatedProducts} />
+  const productImage = getMediaUrl(product.image, product.imageFallback || '')
+
+  return (
+    <>
+      <ProductJsonLd
+        title={product.title}
+        description={
+          product.description || 'Spiritual resource by Apostle Dr. Ankur Yoseph Narula.'
+        }
+        slug={product.slug || slug}
+        image={productImage || undefined}
+        price={product.salePrice ?? product.originalPrice ?? 0}
+        inStock={product.inStock !== false}
+        author={product.author}
+        category={product.category}
+        rating={product.rating}
+      />
+      <ProductDetailPage product={product} relatedProducts={relatedProducts} />
+    </>
+  )
 }

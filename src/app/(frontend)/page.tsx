@@ -1,17 +1,19 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { ChurchHomepage } from '@/components/ChurchHomepage'
+import { buildPageMetadata } from '@/utilities/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Ankur Narula Ministries | The Church of Signs and Wonders',
   description:
     'Experience the power of Jesus Christ through signs, wonders, and faith. Welcome to Ankur Narula Ministries, Founder & Senior Pastor Apostle Dr. Ankur Yoseph Narula.',
-}
+  path: '/',
+})
 
 export default async function HomePage() {
   let homepageData = null

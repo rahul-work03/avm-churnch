@@ -3,15 +3,17 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { StorePage } from '@/components/StorePage'
+import { buildPageMetadata } from '@/utilities/seo'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Ministry Store & Spiritual Books | The Church of Signs and Wonders',
   description:
     'Explore spiritual books, worship hymnals, and life-transforming resources by Apostle Dr. Ankur Yoseph Narula at The Church of Signs and Wonders Store.',
-}
+  path: '/store',
+})
 
 export default async function Page() {
   let storeData = null
