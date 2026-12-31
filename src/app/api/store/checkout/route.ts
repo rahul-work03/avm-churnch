@@ -121,7 +121,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Build verified order items list
-    let calculatedTotal = 0
+    let calculatedSubtotal = 0
+    let calculatedShipping = 0
     const verifiedOrderItems = items.map((cartItem: any) => {
       const dbMatch = verifiedDocs.find(
         (doc: any) =>
@@ -129,9 +130,13 @@ export async function POST(req: NextRequest) {
           (doc.slug && cartItem.slug && doc.slug === cartItem.slug)
       )
       const unitPrice = dbMatch ? Number(dbMatch.salePrice) : Number(cartItem.price) || 0
+      const unitShippingFee = dbMatch
+        ? Math.max(0, Number(dbMatch.shippingFee) || 0)
+        : Math.max(0, Number(cartItem.shippingFee) || 0)
       const quantity = Math.max(1, Math.floor(Number(cartItem.quantity) || 1))
       const totalPrice = unitPrice * quantity
-      calculatedTotal += totalPrice
+      calculatedSubtotal += totalPrice
+      calculatedShipping += unitShippingFee * quantity
 
       return {
         productId: String(dbMatch?.id || cartItem.id),
@@ -139,10 +144,13 @@ export async function POST(req: NextRequest) {
         slug: dbMatch?.slug || cartItem.slug || '',
         quantity,
         unitPrice,
+        shippingFee: unitShippingFee,
         totalPrice,
         image: cartItem.image || '',
       }
     })
+
+    const calculatedTotal = calculatedSubtotal + calculatedShipping
 
     if (calculatedTotal <= 0) {
       return NextResponse.json(
@@ -189,6 +197,8 @@ export async function POST(req: NextRequest) {
         productTitle: primaryItemTitle,
         quantity: totalUnits,
         unitPrice: verifiedOrderItems[0]?.unitPrice || 0,
+        subtotalAmount: calculatedSubtotal,
+        shippingAmount: calculatedShipping,
         totalAmount: calculatedTotal,
         customerName: resolvedName,
         customerPhone: resolvedPhone,
@@ -228,6 +238,12 @@ export async function POST(req: NextRequest) {
             value: typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''),
           })),
           { field: 'orderNumber', value: orderNumber },
+          ...(calculatedShipping > 0
+            ? [
+                { field: 'subtotalAmount', value: String(calculatedSubtotal) },
+                { field: 'shippingAmount', value: String(calculatedShipping) },
+              ]
+            : []),
           { field: 'totalAmount', value: String(calculatedTotal) },
         ]
 

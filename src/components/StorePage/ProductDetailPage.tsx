@@ -35,8 +35,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   relatedProducts = [],
 }) => {
   const router = useRouter()
-  const { addItem, closeCart } = useCart()
+  const { addItem, closeCart, syncCatalogProducts } = useCart()
   const [quantity, setQuantity] = useState(1)
+  const unitShippingFee = Math.max(0, Number(product.shippingFee) || 0)
+
+  React.useEffect(() => {
+    syncCatalogProducts([product, ...relatedProducts])
+  }, [product, relatedProducts, syncCatalogProducts])
 
   const imgSrc = getMediaUrl(
     product.image,
@@ -156,15 +161,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </p>
 
               {/* Pricing Box */}
-              <div className="bg-[#f8fafc] border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex items-center gap-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-poppins font-extrabold text-2xl sm:text-3xl text-[#003471]">
-                    ₹{product.salePrice}.00
-                  </span>
-                  {product.originalPrice && product.originalPrice > product.salePrice && (
-                    <span className="font-poppins text-sm sm:text-base text-slate-400 line-through">
-                      ₹{product.originalPrice}.00
+              <div className="bg-[#f8fafc] border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center gap-4">
+                <div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-poppins font-extrabold text-2xl sm:text-3xl text-[#003471]">
+                      ₹{product.salePrice}.00
                     </span>
+                    {product.originalPrice && product.originalPrice > product.salePrice && (
+                      <span className="font-poppins text-sm sm:text-base text-slate-400 line-through">
+                        ₹{product.originalPrice}.00
+                      </span>
+                    )}
+                  </div>
+                  {unitShippingFee > 0 && (
+                    <p className="font-poppins text-xs text-slate-500 mt-0.5">
+                      + ₹{unitShippingFee}.00 shipping per unit
+                    </p>
                   )}
                 </div>
                 {discountPercent && (
@@ -213,7 +225,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     </button>
                   </div>
                   <span className="text-xs text-slate-500 font-poppins">
-                    Total: <strong className="text-[#003471]">₹{product.salePrice * quantity}.00</strong>
+                    Total:{' '}
+                    <strong className="text-[#003471]">
+                      ₹{(product.salePrice + unitShippingFee) * quantity}.00
+                    </strong>
+                    {unitShippingFee > 0 && (
+                      <span className="text-slate-400 ml-1">
+                        (incl. ₹{unitShippingFee * quantity}.00 shipping)
+                      </span>
+                    )}
                   </span>
                 </div>
 

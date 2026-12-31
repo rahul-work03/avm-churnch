@@ -6,7 +6,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Ministry Operations',
-    defaultColumns: ['title', 'slug', 'category', 'salePrice', 'originalPrice', 'inStock', 'order'],
+    defaultColumns: ['title', 'slug', 'category', 'salePrice', 'shippingFee', 'originalPrice', 'inStock', 'order'],
   },
   access: {
     read: () => true,
@@ -57,6 +57,18 @@ export const Products: CollectionConfig = {
           type: 'number',
           label: 'Discounted Sale Price (₹)',
           required: true,
+        },
+        {
+          name: 'shippingFee',
+          type: 'number',
+          label: 'Shipping Charge (₹)',
+          required: true,
+          defaultValue: 0,
+          min: 0,
+          admin: {
+            description:
+              'Mandatory per-unit shipping charge in ₹ (set 0 for no extra shipping charge). Temporary until delivery provider integration.',
+          },
         },
         {
           name: 'rating',

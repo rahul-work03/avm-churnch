@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
         title: it.title,
         quantity: Number(it.quantity) || 1,
         unitPrice: Number(it.unitPrice) || 0,
+        shippingFee: Number(it.shippingFee) || 0,
         totalPrice: Number(it.totalPrice) || 0,
       }))
 
@@ -81,6 +82,11 @@ export async function POST(req: NextRequest) {
         pincode: order.pincode,
         deliveryNotes: order.deliveryNotes,
         items: emailItems,
+        subtotalAmount:
+          order.subtotalAmount !== undefined && order.subtotalAmount !== null
+            ? Number(order.subtotalAmount)
+            : undefined,
+        shippingAmount: Number(order.shippingAmount) || 0,
         totalAmount: Number(order.totalAmount) || 0,
         paymentId: paymentId || order.paymentId,
         paymentStatus: 'Credit',

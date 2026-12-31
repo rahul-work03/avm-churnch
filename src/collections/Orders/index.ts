@@ -69,6 +69,12 @@ export const Orders: CollectionConfig = {
               required: true,
             },
             {
+              name: 'shippingFee',
+              type: 'number',
+              label: 'Unit Shipping (₹)',
+              defaultValue: 0,
+            },
+            {
               name: 'totalPrice',
               type: 'number',
               label: 'Total Item Price (₹)',
@@ -100,6 +106,17 @@ export const Orders: CollectionConfig = {
           name: 'unitPrice',
           type: 'number',
           label: 'Unit Price (₹)',
+        },
+        {
+          name: 'subtotalAmount',
+          type: 'number',
+          label: 'Items Subtotal (₹)',
+        },
+        {
+          name: 'shippingAmount',
+          type: 'number',
+          label: 'Total Shipping (₹)',
+          defaultValue: 0,
         },
         {
           name: 'totalAmount',

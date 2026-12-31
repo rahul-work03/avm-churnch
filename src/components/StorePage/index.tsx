@@ -27,6 +27,7 @@ const DEFAULT_PRODUCTS: ProductItem[] = [
     imageFallback: '/store/book_abhishikth_geeton_ki_mala.png',
     originalPrice: 250,
     salePrice: 199,
+    shippingFee: 0,
     rating: 4,
     amazonUrl: 'https://amzn.in/d/0j2LQP4E',
     description:
@@ -40,6 +41,7 @@ const DEFAULT_PRODUCTS: ProductItem[] = [
     imageFallback: '/store/book_sanatan_parameswar_kaun_hai.png',
     originalPrice: 250,
     salePrice: 199,
+    shippingFee: 0,
     rating: 4,
     amazonUrl: 'https://amzn.in/d/0eKR3CnU',
     description:
@@ -72,9 +74,15 @@ const cardVariants: Variants = {
 
 export const StorePage: React.FC<StorePageProps> = ({ data, products }) => {
   const router = useRouter()
-  const { addItem, closeCart } = useCart()
+  const { addItem, closeCart, syncCatalogProducts } = useCart()
 
   const productList = products && products.length > 0 ? products : DEFAULT_PRODUCTS
+
+  React.useEffect(() => {
+    if (products && products.length > 0) {
+      syncCatalogProducts(products)
+    }
+  }, [products, syncCatalogProducts])
 
   const headerTitle = data?.headerTitle || 'Ministry Store & Faith Resources'
   const headerSubtitle =
@@ -206,6 +214,11 @@ export const StorePage: React.FC<StorePageProps> = ({ data, products }) => {
                     {/* Discounted Sale Price */}
                     <span className="text-[#003471] font-bold">₹{product.salePrice}.00</span>
                   </div>
+                  {Number(product.shippingFee) > 0 && (
+                    <p className="font-poppins text-xs text-slate-500 mt-0.5">
+                      + ₹{Number(product.shippingFee)}.00 shipping
+                    </p>
+                  )}
 
                   {/* Star Rating */}
                   <div className="flex items-center justify-center gap-1 mt-2 text-[#efbf04]">

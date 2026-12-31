@@ -38,16 +38,16 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
   videoBannerUrl = '/homepage_schedule.mp4',
   weeklyServices,
   dailyPrograms,
-  joinLiveLink = 'https://www.youtube.com/@ankurnarulaministries',
-  joinLiveLabel = 'Join Live',
+  // joinLiveLink = 'https://www.youtube.com/@ankurnarulaministries',
+  // joinLiveLabel = 'Join Live',
   className = '',
 }) => {
   const activeWeekly = weeklyServices && weeklyServices.length > 0 ? weeklyServices : DEFAULT_WEEKLY
   const activeDaily = dailyPrograms && dailyPrograms.length > 0 ? dailyPrograms : DEFAULT_DAILY
-  const effectiveJoinLiveLink =
-    !joinLiveLink || joinLiveLink === '/live'
-      ? 'https://www.youtube.com/@ankurnarulaministries'
-      : joinLiveLink
+  // const effectiveJoinLiveLink =
+  //   !joinLiveLink || joinLiveLink === '/live'
+  //     ? 'https://www.youtube.com/@ankurnarulaministries'
+  //     : joinLiveLink
 
   // Split weekly services: first two in left col, 3rd in right col (if 3 items)
   const leftWeekly = activeWeekly.slice(0, 2)
@@ -225,8 +225,8 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               <div
                 className={
                   activeDaily.length === 1
-                    ? 'flex flex-col justify-center'
-                    : 'grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6'
+                    ? 'flex flex-col justify-center flex-1'
+                    : 'grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 items-center flex-1'
                 }
               >
                 {activeDaily.map((item, idx) => (
@@ -243,10 +243,10 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               </div>
 
               {/* Divider */}
-              <div className="w-full h-px bg-white/15 my-4" />
+              {/* <div className="w-full h-px bg-white/15 my-4" /> */}
 
               {/* Centered Join Live CTA Button */}
-              <div className="flex justify-center items-center pt-1">
+              {/* <div className="flex justify-center items-center pt-1">
                 <a
                   href={effectiveJoinLiveLink}
                   target="_blank"
@@ -255,7 +255,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 >
                   <span>{joinLiveLabel}</span>
                 </a>
-              </div>
+              </div> */}
             </div>
           </StaggerItem>
         </StaggerContainer>

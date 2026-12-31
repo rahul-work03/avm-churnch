@@ -63,26 +63,36 @@ export interface CheckoutPageProps {
   directProduct?: ProductItem | null
   initialDirectQty?: number
   form?: any
+  catalogProducts?: ProductItem[]
 }
 
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   directProduct,
   initialDirectQty = 1,
   form,
+  catalogProducts = [],
 }) => {
   const {
     items: cartItems,
     subtotal: cartSubtotal,
-    shippingFee,
+    shippingFee: cartShippingFee,
     closeCart,
     updateQuantity,
     removeItem,
+    syncCatalogProducts,
   } = useCart()
 
   // Ensure cart drawer is closed upon opening the checkout page
   useEffect(() => {
     closeCart()
   }, [closeCart])
+
+  // Sync cached cart items with live CMS pricing & shipping charges
+  useEffect(() => {
+    if (catalogProducts && catalogProducts.length > 0) {
+      syncCatalogProducts(catalogProducts)
+    }
+  }, [catalogProducts, syncCatalogProducts])
 
   const isDirectMode = Boolean(directProduct)
   const [directQty, setDirectQty] = useState(initialDirectQty)
@@ -100,6 +110,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         directProduct.imageFallback || '/store/book_abhishikth_geeton_ki_mala.png'
       ),
       price: Number(directProduct.salePrice) || 0,
+      shippingFee: Math.max(0, Number(directProduct.shippingFee) || 0),
       originalPrice:
         Number(directProduct.originalPrice) || Number(directProduct.salePrice) || 0,
       quantity: directQty,
@@ -120,9 +131,16 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     return cartSubtotal
   }, [isDirectMode, directProduct, directQty, cartSubtotal])
 
+  const activeShipping = useMemo(() => {
+    if (isDirectMode) {
+      return Math.max(0, Number(directProduct?.shippingFee) || 0) * directQty
+    }
+    return cartShippingFee
+  }, [isDirectMode, directProduct, directQty, cartShippingFee])
+
   const activeTotal = useMemo(
-    () => activeSubtotal + shippingFee,
-    [activeSubtotal, shippingFee]
+    () => activeSubtotal + activeShipping,
+    [activeSubtotal, activeShipping]
   )
 
   const submitButtonText = form?.submitButtonLabel
@@ -735,6 +753,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       </h4>
                       <p className="text-[11px] text-slate-500 font-poppins mt-0.5">
                         ₹{item.price}.00 each
+                        {Number(item.shippingFee) > 0 && (
+                          <span> + ₹{Number(item.shippingFee)}.00 shipping each</span>
+                        )}
                       </p>
 
                       {/* Quantity Stepper & Removal */}
@@ -804,6 +825,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     ₹{activeSubtotal}.00
                   </span>
                 </div>
+                {activeShipping > 0 && (
+                  <div className="flex justify-between">
+                    <span>Shipping</span>
+                    <span className="font-semibold text-slate-800">
+                      ₹{activeShipping}.00
+                    </span>
+                  </div>
+                )}
                 <div className="pt-3 border-t border-slate-200 flex justify-between text-lg font-bold text-[#003471]">
                   <span>Total Payable</span>
                   <span>₹{activeTotal}.00</span>

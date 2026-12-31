@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { BranchesHeroSection } from './BranchesHeroSection'
-import { BranchesStatsSection } from './BranchesStatsSection'
+// import { BranchesStatsSection } from './BranchesStatsSection'
 import { HeadBranchSection } from './HeadBranchSection'
 import { BranchesDirectorySection } from './BranchesDirectorySection'
 
@@ -31,10 +31,10 @@ export const ChurchBranchesPage: React.FC<ChurchBranchesPageProps> = ({ data }) 
       />
 
       {/* 2. Global Branch Reach Stats Section (Right after Hero) */}
-      <BranchesStatsSection
+      {/* <BranchesStatsSection
         nationalBranches={data?.nationalBranches}
         internationalBranches={data?.internationalBranches}
-      />
+      /> */}
 
       {/* 3. Head Branch Punjab Khambra (Atmospheric header with edge-to-edge Gold Bars + Luxury Framed Map) */}
       <HeadBranchSection

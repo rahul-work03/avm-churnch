@@ -24,24 +24,39 @@ export default async function Page({ searchParams }: PageProps) {
   const { buyNow, slug, qty } = await searchParams
   let directProduct: any = null
   let checkoutForm: any = null
+  let catalogProducts: any[] = []
 
   try {
     const payload = await getPayload({ config: configPromise })
 
+    const allProductsRes = await payload.find({
+      collection: 'products',
+      limit: 100,
+      depth: 2,
+    })
+    catalogProducts = allProductsRes.docs || []
+
     if (buyNow === '1' && slug) {
       const numericId = Number(slug)
-      const res = await payload.find({
-        collection: 'products',
-        where: {
-          or: [
-            { slug: { equals: slug } },
-            ...(numericId > 0 ? [{ id: { equals: numericId } }] : []),
-          ],
-        },
-        limit: 1,
-        depth: 2,
-      })
-      directProduct = res.docs?.[0] || null
+      directProduct =
+        catalogProducts.find(
+          (p: any) => p.slug === slug || (numericId > 0 && Number(p.id) === numericId)
+        ) || null
+
+      if (!directProduct) {
+        const res = await payload.find({
+          collection: 'products',
+          where: {
+            or: [
+              { slug: { equals: slug } },
+              ...(numericId > 0 ? [{ id: { equals: numericId } }] : []),
+            ],
+          },
+          limit: 1,
+          depth: 2,
+        })
+        directProduct = res.docs?.[0] || null
+      }
     }
 
     const storePage = (await payload.findGlobal({
@@ -84,6 +99,7 @@ export default async function Page({ searchParams }: PageProps) {
       directProduct={directProduct}
       initialDirectQty={Math.max(1, Math.floor(Number(qty) || 1))}
       form={checkoutForm}
+      catalogProducts={catalogProducts}
     />
   )
 }

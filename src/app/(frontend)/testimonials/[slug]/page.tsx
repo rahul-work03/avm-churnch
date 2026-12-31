@@ -126,15 +126,27 @@ export default async function Page({ params }: PageProps) {
   const { slug } = await params
   let currentTestimony: any = null
   let allTestimonials: any[] = []
+  let showDetailHeroImages = true
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const allResult = await payload.find({
-      collection: 'testimonials' as any,
-      limit: 100,
-      sort: 'order',
-      depth: 1,
-    })
+    const [allResult, pageGlobal] = await Promise.all([
+      payload.find({
+        collection: 'testimonials' as any,
+        limit: 100,
+        sort: 'order',
+        depth: 1,
+      }),
+      payload
+        .findGlobal({
+          slug: 'testimonials-page' as any,
+        })
+        .catch(() => null),
+    ])
+
+    if ((pageGlobal as any)?.showDetailHeroImages === false) {
+      showDetailHeroImages = false
+    }
 
     if (allResult.docs && allResult.docs.length > 0) {
       allTestimonials = allResult.docs
@@ -161,6 +173,7 @@ export default async function Page({ params }: PageProps) {
       initialTestimony={currentTestimony}
       allTestimonials={allTestimonials}
       slug={slug}
+      showHeroImage={showDetailHeroImages}
     />
   )
 }

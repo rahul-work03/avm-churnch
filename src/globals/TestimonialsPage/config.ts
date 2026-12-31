@@ -13,7 +13,25 @@ export const TestimonialsPageGlobal: GlobalConfig = {
     group: 'Website Settings',
   },
   hooks: {
-    afterChange: [createGlobalRevalidateHook('/testimonials', 'testimonials-page')],
+    beforeRead: [
+      ({ doc }) => {
+        if (!doc) return doc
+        return {
+          ...doc,
+          showDetailHeroImages: doc.showDetailHeroImages ?? true,
+        }
+      },
+    ],
+    afterChange: [
+      createGlobalRevalidateHook('/testimonials', 'testimonials-page'),
+      async ({ doc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          const { revalidatePath } = await import('next/cache')
+          revalidatePath('/testimonials/[slug]', 'page')
+        }
+        return doc
+      },
+    ],
   },
   fields: [
     {
@@ -34,6 +52,16 @@ export const TestimonialsPageGlobal: GlobalConfig = {
               label: 'Header Subtitle / Tagline',
               defaultValue:
                 'Jesus Christ: The Same Forever · Meet Jehovah Rapha, Our Healer · Undeniable Evidence of His Power',
+            },
+            {
+              name: 'showDetailHeroImages',
+              type: 'checkbox',
+              label: 'Display Hero Image on Testimony Detail Pages',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Enabled by default. Uncheck to globally hide hero images across all individual /testimonials/[slug] detail pages while keeping card images on the main Testimonials listing page.',
+              },
             },
           ],
         },

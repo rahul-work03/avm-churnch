@@ -1,10 +1,15 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useMemo } from 'react'
 import Image from 'next/image'
 import { RevealOnScroll } from '@/components/ui/reveal'
 import { EditorialSectionHeader } from '@/components/ui/editorial-section-header'
 import { SacredCanvas } from '@/components/ui/sacred-canvas'
+import {
+  SacredLightboxModal,
+  MarqueeMagnifierBadge,
+  type SacredLightboxItem,
+} from '@/components/ui/sacred-lightbox'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export interface SundaySchoolSceneItem {
@@ -22,6 +27,11 @@ export interface SundaySchoolScenesSectionProps {
   scenesRow1?: SundaySchoolSceneItem[] | null
   row2Photos?: SundaySchoolSceneItem[] | null
   scenesRow2?: SundaySchoolSceneItem[] | null
+}
+
+interface IndexedSundaySchoolSceneItem extends SundaySchoolSceneItem {
+  resolvedUrl: string
+  lightboxIndex: number
 }
 
 const DEFAULT_ROW1_PHOTOS: SundaySchoolSceneItem[] = [
@@ -150,9 +160,9 @@ const DEFAULT_ROW2_PHOTOS: SundaySchoolSceneItem[] = [
   },
 ]
 
-const buildSeamlessMarquee = (items: SundaySchoolSceneItem[], minHalfCount = 10) => {
+const buildSeamlessMarquee = (items: IndexedSundaySchoolSceneItem[], minHalfCount = 10) => {
   if (!items || items.length === 0) return []
-  let oneHalf: SundaySchoolSceneItem[] = []
+  let oneHalf: IndexedSundaySchoolSceneItem[] = []
   while (oneHalf.length < minHalfCount) {
     oneHalf = [...oneHalf, ...items]
   }
@@ -167,14 +177,48 @@ export const SundaySchoolScenesSection: React.FC<SundaySchoolScenesSectionProps>
   row2Photos,
   scenesRow2,
 }) => {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+
   const displayTitle = scenesHeaderTitle || headerTitle || 'SCENES OF SUNDAY SCHOOL MINISTRIES'
   const list1 = scenesRow1 || row1Photos
   const list2 = scenesRow2 || row2Photos
   const activeRow1 = list1 && list1.length > 0 ? list1 : DEFAULT_ROW1_PHOTOS
   const activeRow2 = list2 && list2.length > 0 ? list2 : DEFAULT_ROW2_PHOTOS
 
-  const row1Duplicated = buildSeamlessMarquee(activeRow1)
-  const row2Duplicated = buildSeamlessMarquee(activeRow2)
+  const { row1Duplicated, row2Duplicated, lightboxItems } = useMemo(() => {
+    const indexedRow1: IndexedSundaySchoolSceneItem[] = activeRow1.map((photo, idx) => ({
+      ...photo,
+      resolvedUrl: getMediaUrl(
+        photo.image,
+        photo.imageFallback || photo.src || '/scenes_of_sunday_school/image_1.png'
+      ),
+      lightboxIndex: idx,
+    }))
+
+    const indexedRow2: IndexedSundaySchoolSceneItem[] = activeRow2.map((photo, idx) => ({
+      ...photo,
+      resolvedUrl: getMediaUrl(
+        photo.image,
+        photo.imageFallback || photo.src || '/scenes_of_sunday_school/image_11.png'
+      ),
+      lightboxIndex: indexedRow1.length + idx,
+    }))
+
+    const items: SacredLightboxItem[] = [...indexedRow1, ...indexedRow2].map((photo) => ({
+      src: photo.resolvedUrl,
+      alt: photo.alt || 'Sunday School Scene',
+      caption: photo.alt || displayTitle,
+      category: displayTitle,
+    }))
+
+    return {
+      row1Duplicated: buildSeamlessMarquee(indexedRow1),
+      row2Duplicated: buildSeamlessMarquee(indexedRow2),
+      lightboxItems: items,
+    }
+  }, [activeRow1, activeRow2, displayTitle])
+
+  const pausedStyle = lightboxIndex !== null ? { animationPlayState: 'paused' as const } : undefined
 
   return (
     <section className="relative overflow-hidden select-none" data-node-id="289:3779">
@@ -189,51 +233,74 @@ export const SundaySchoolScenesSection: React.FC<SundaySchoolScenesSectionProps>
         <RevealOnScroll direction="up" distance={20} duration={0.7} delay={0.1} className="flex flex-col gap-4 sm:gap-6">
           {/* Row 1: Leftward slider */}
           <div className="relative w-full overflow-hidden">
-            <div className="animate-marquee-left flex gap-4 sm:gap-6 py-1">
-              {row1Duplicated.map((photo, index) => {
-                const photoUrl = getMediaUrl(photo.image, photo.imageFallback || photo.src || '/scenes_of_sunday_school/image_1.png')
-
-                return (
-                  <div
-                    key={`ss-r1-${photo.id || index}-${index}`}
-                    className="relative flex-shrink-0 w-[220px] sm:w-[300px] md:w-[367px] h-[140px] sm:h-[180px] md:h-[220px] rounded-[14px] sm:rounded-[18px] md:rounded-[20px] overflow-hidden shadow-md border border-slate-200 bg-slate-900 group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-                  >
-                    <Image
-                      src={photoUrl}
-                      alt={photo.alt || 'Sunday School Scene'}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                )
-              })}
+            <div className="animate-marquee-left flex gap-4 sm:gap-6 py-1" style={pausedStyle}>
+              {row1Duplicated.map((photo, index) => (
+                <div
+                  key={`ss-r1-${photo.id || index}-${index}`}
+                  role="button"
+                  tabIndex={0}
+                  data-cursor="View"
+                  aria-label={`View ${photo.alt || 'Sunday School Scene'}`}
+                  onClick={() => setLightboxIndex(photo.lightboxIndex)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setLightboxIndex(photo.lightboxIndex)
+                    }
+                  }}
+                  className="relative flex-shrink-0 w-[220px] sm:w-[300px] md:w-[367px] h-[140px] sm:h-[180px] md:h-[220px] rounded-[14px] sm:rounded-[18px] md:rounded-[20px] overflow-hidden shadow-md border border-slate-200 hover:border-[#efbf04] bg-slate-900 group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                >
+                  <Image
+                    src={photo.resolvedUrl}
+                    alt={photo.alt || 'Sunday School Scene'}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <MarqueeMagnifierBadge />
+                </div>
+              ))}
             </div>
           </div>
 
           {/* Row 2: Rightward slider */}
           <div className="relative w-full overflow-hidden">
-            <div className="animate-marquee-right flex gap-4 sm:gap-6 py-1">
-              {row2Duplicated.map((photo, index) => {
-                const photoUrl = getMediaUrl(photo.image, photo.imageFallback || photo.src || '/scenes_of_sunday_school/image_11.png')
-
-                return (
-                  <div
-                    key={`ss-r2-${photo.id || index}-${index}`}
-                    className="relative flex-shrink-0 w-[220px] sm:w-[300px] md:w-[367px] h-[140px] sm:h-[180px] md:h-[220px] rounded-[14px] sm:rounded-[18px] md:rounded-[20px] overflow-hidden shadow-md border border-slate-200 bg-slate-900 group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-                  >
-                    <Image
-                      src={photoUrl}
-                      alt={photo.alt || 'Sunday School Scene'}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                )
-              })}
+            <div className="animate-marquee-right flex gap-4 sm:gap-6 py-1" style={pausedStyle}>
+              {row2Duplicated.map((photo, index) => (
+                <div
+                  key={`ss-r2-${photo.id || index}-${index}`}
+                  role="button"
+                  tabIndex={0}
+                  data-cursor="View"
+                  aria-label={`View ${photo.alt || 'Sunday School Scene'}`}
+                  onClick={() => setLightboxIndex(photo.lightboxIndex)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setLightboxIndex(photo.lightboxIndex)
+                    }
+                  }}
+                  className="relative flex-shrink-0 w-[220px] sm:w-[300px] md:w-[367px] h-[140px] sm:h-[180px] md:h-[220px] rounded-[14px] sm:rounded-[18px] md:rounded-[20px] overflow-hidden shadow-md border border-slate-200 hover:border-[#efbf04] bg-slate-900 group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                >
+                  <Image
+                    src={photo.resolvedUrl}
+                    alt={photo.alt || 'Sunday School Scene'}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <MarqueeMagnifierBadge />
+                </div>
+              ))}
             </div>
           </div>
         </RevealOnScroll>
       </SacredCanvas>
+
+      <SacredLightboxModal
+        items={lightboxItems}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={setLightboxIndex}
+      />
     </section>
   )
 }

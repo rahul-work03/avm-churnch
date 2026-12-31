@@ -1,4 +1,5 @@
 import { COUNTRY_COORDINATES, type FlagGlobeMarker } from '@/components/ui/flag-globe'
+import { resolveIndianAddressCoordinates } from './indiaCoordinates'
 
 export interface BranchItem {
   id?: string | null
@@ -61,101 +62,81 @@ const DEFAULT_INTERNATIONAL_BRANCHES: BranchItem[] = [
   { id: 'intl-20', name: 'ANM SUGAR LAND, TEXAS, USA CHURCH', line1: '722 Bonaventure Pl, Sugar Land, TX 77479, USA' },
 ]
 
-const KNOWN_BRANCH_LOCATIONS: Array<{
+const KNOWN_INTERNATIONAL_LOCATIONS: Array<{
   keywords: string[]
   code: string
   location: [number, number]
 }> = [
-  // India
-  { keywords: ['KHAMBRA', 'JALANDHAR'], code: 'IN', location: [31.2739, 75.5607] },
-  { keywords: ['FEROZEPUR'], code: 'IN', location: [30.9331, 74.6225] },
-  { keywords: ['JALALABAD'], code: 'IN', location: [30.6063, 74.2558] },
-  { keywords: ['ABOHAR'], code: 'IN', location: [30.1453, 74.1993] },
-  { keywords: ['FAZILKA'], code: 'IN', location: [30.4036, 74.0284] },
-  { keywords: ['MANSA'], code: 'IN', location: [29.9995, 75.3937] },
-  { keywords: ['HOSHIARPUR', 'FATTOWAL', 'BULHOWAL'], code: 'IN', location: [31.5143, 75.9115] },
-  { keywords: ['LUDHIANA', 'MULLANPUR'], code: 'IN', location: [30.8931, 75.7002] },
-  { keywords: ['AJNALA'], code: 'IN', location: [31.8415, 74.761] },
-  { keywords: ['AMRITSAR', 'TARN TARAN', 'JANDIALA'], code: 'IN', location: [31.5582, 74.9854] },
-  { keywords: ['BATALA'], code: 'IN', location: [31.8183, 75.2025] },
-  { keywords: ['GURDASPUR', 'DHARIWAL'], code: 'IN', location: [31.9566, 75.3248] },
-  { keywords: ['BARNALA'], code: 'IN', location: [30.3819, 75.5468] },
-  { keywords: ['RAJPURA', 'UPPAL HERI'], code: 'IN', location: [30.484, 76.594] },
-  { keywords: ['RUPNAGAR', 'BHUFRA'], code: 'IN', location: [30.9664, 76.5331] },
-  { keywords: ['PATIALA', 'LACHKANI'], code: 'IN', location: [30.3698, 76.3647] },
-  { keywords: ['NADALA', 'BHULATH', 'KAPURTHALA'], code: 'IN', location: [31.5426, 75.4241] },
-  { keywords: ['BATHINDA', 'BHUCHO'], code: 'IN', location: [30.221, 75.0867] },
-  { keywords: ['MOGA'], code: 'IN', location: [30.823, 75.1018] },
-  { keywords: ['CHANDIGARH', 'CHUNNI', 'FATEHGARH'], code: 'IN', location: [30.6845, 76.5338] },
-  { keywords: ['SANGRUR', 'BHAWANIGARH'], code: 'IN', location: [30.2647, 75.9896] },
-  { keywords: ['FARIDKOT', 'KOTKAPURA'], code: 'IN', location: [30.596, 74.8055] },
-  { keywords: ['DELHI', 'NEW DELHI'], code: 'IN', location: [28.6139, 77.209] },
-  { keywords: ['MUMBAI'], code: 'IN', location: [19.076, 72.8777] },
-
   // Canada
   { keywords: ['OTTAWA', 'NEPEAN'], code: 'CA', location: [45.3506, -75.7366] },
   { keywords: ['LONDON CITY, CANADA', 'LONDON, ONTARIO'], code: 'CA', location: [43.0031, -81.2197] },
   { keywords: ['CALGARY'], code: 'CA', location: [51.0573, -113.9912] },
   { keywords: ['NOVA SCOTIA', 'DARTMOUTH', 'HALIFAX'], code: 'CA', location: [44.7061, -63.5724] },
-  { keywords: ['TORONTO', 'MISSISSAUGA', 'BRAMPTON'], code: 'CA', location: [43.6888, -79.6446] },
-  { keywords: ['SURREY', 'VANCOUVER', 'ABBOTSFORD'], code: 'CA', location: [49.1121, -122.8105] },
+  { keywords: ['BRAMPTON'], code: 'CA', location: [43.7315, -79.7624] },
+  { keywords: ['TORONTO', 'MISSISSAUGA'], code: 'CA', location: [43.6888, -79.6446] },
+  { keywords: ['ABBOTSFORD'], code: 'CA', location: [49.0504, -122.3045] },
+  { keywords: ['SURREY', 'VANCOUVER'], code: 'CA', location: [49.1121, -122.8105] },
   { keywords: ['EDMONTON'], code: 'CA', location: [53.4541, -113.4735] },
   { keywords: ['MONTREAL'], code: 'CA', location: [45.5398, -73.6358] },
   { keywords: ['WINNIPEG'], code: 'CA', location: [49.9142, -97.1897] },
+  { keywords: ['REGINA', 'SASKATOON', 'SASKATCHEWAN'], code: 'CA', location: [52.1332, -106.67] },
 
   // United Kingdom
   { keywords: ['MANCHESTER', 'RUSHOLME'], code: 'GB', location: [53.4551, -2.2269] },
   { keywords: ['LEICESTER'], code: 'GB', location: [52.6335, -1.1868] },
   { keywords: ['ILFORD', 'SEVEN KINGS'], code: 'GB', location: [51.5608, 0.0815] },
-  { keywords: ['BIRMINGHAM', 'WOLVERHAMPTON'], code: 'GB', location: [52.4912, -1.908] },
+  { keywords: ['WOLVERHAMPTON', 'COVENTRY', 'DERBY', 'NOTTINGHAM'], code: 'GB', location: [52.5862, -2.1288] },
+  { keywords: ['BIRMINGHAM'], code: 'GB', location: [52.4912, -1.908] },
   { keywords: ['OXFORD'], code: 'GB', location: [51.7775, -1.2638] },
-  { keywords: ['SOUTHALL'], code: 'GB', location: [51.5126, -0.3768] },
-  { keywords: ['HARROW'], code: 'GB', location: [51.592, -0.334] },
+  { keywords: ['SOUTHALL', 'HOUNSLOW', 'SLOUGH'], code: 'GB', location: [51.5126, -0.3768] },
+  { keywords: ['HARROW', 'WEMBLEY'], code: 'GB', location: [51.592, -0.334] },
   { keywords: ['GLASGOW', 'SCOTLAND', 'EDINBURGH'], code: 'GB', location: [55.8535, -4.2592] },
+  { keywords: ['LEEDS', 'BRADFORD', 'SHEFFIELD'], code: 'GB', location: [53.8008, -1.5491] },
 
   // United States
   { keywords: ['DALLAS', 'RICHARDSON'], code: 'US', location: [32.9749, -96.7269] },
   { keywords: ['SEATTLE', 'KENT, WA'], code: 'US', location: [47.3887, -122.1815] },
   { keywords: ['SUGAR LAND', 'SUGARLAND', 'HOUSTON'], code: 'US', location: [29.6197, -95.6349] },
-  { keywords: ['NEW YORK', 'QUEENS', 'NEW JERSEY'], code: 'US', location: [40.7128, -74.006] },
-  { keywords: ['FRESNO'], code: 'US', location: [36.7378, -119.7871] },
-  { keywords: ['SACRAMENTO'], code: 'US', location: [38.5816, -121.4944] },
+  { keywords: ['NEW YORK', 'QUEENS', 'NEW JERSEY', 'CARTERET'], code: 'US', location: [40.7128, -74.006] },
+  { keywords: ['FRESNO', 'BAKERSFIELD'], code: 'US', location: [36.7378, -119.7871] },
+  { keywords: ['SACRAMENTO', 'YUBA CITY', 'STOCKTON'], code: 'US', location: [38.5816, -121.4944] },
+  { keywords: ['SAN JOSE', 'FREMONT', 'SAN FRANCISCO'], code: 'US', location: [37.3382, -121.8863] },
   { keywords: ['LOS ANGELES', 'CALIFORNIA'], code: 'US', location: [34.0522, -118.2437] },
   { keywords: ['CHICAGO', 'INDIANA', 'INDIANAPOLIS'], code: 'US', location: [41.8781, -87.6298] },
 
   // Europe, Middle East, South/SE Asia & Oceania
-  { keywords: ['DUBAI', 'SHARJAH', 'AJMAN'], code: 'AE', location: [25.2048, 55.2708] },
-  { keywords: ['ABU DHABI'], code: 'AE', location: [24.4539, 54.3773] },
+  { keywords: ['DUBAI', 'SHARJAH', 'AJMAN', 'RAS AL KHAIMAH'], code: 'AE', location: [25.2048, 55.2708] },
+  { keywords: ['ABU DHABI', 'AL AIN'], code: 'AE', location: [24.4539, 54.3773] },
   { keywords: ['TEL AVIV', 'ISRAEL', 'JERUSALEM', 'HAIFA'], code: 'IL', location: [32.0853, 34.7818] },
   { keywords: ['KATHMANDU', 'NEPAL', 'POKHARA'], code: 'NP', location: [27.7172, 85.324] },
   { keywords: ['DHAKA', 'BANGLADESH'], code: 'BD', location: [23.8103, 90.4125] },
   { keywords: ['HONG KONG', 'KOWLOON'], code: 'HK', location: [22.3193, 114.1694] },
   { keywords: ['SUVA', 'NADROGA', 'NADI', 'LAUTOKA', 'FIJI'], code: 'FJ', location: [-18.1416, 178.4419] },
   { keywords: ['MILAN', 'MILANO', 'BERGAMO'], code: 'IT', location: [45.4642, 9.19] },
-  { keywords: ['BRESCIA'], code: 'IT', location: [45.5416, 10.2118] },
-  { keywords: ['VERONA', 'VICENZA', 'PADOVA'], code: 'IT', location: [45.4384, 10.9916] },
+  { keywords: ['BRESCIA', 'CREMONA'], code: 'IT', location: [45.5416, 10.2118] },
+  { keywords: ['VERONA', 'VICENZA', 'PADOVA', 'TREVISO'], code: 'IT', location: [45.4384, 10.9916] },
   { keywords: ['MANTOVA', 'MANTUA', 'REGGIO', 'PARMA', 'MODENA', 'BOLOGNA'], code: 'IT', location: [44.6471, 10.9252] },
-  { keywords: ['ROME', 'ROMA', 'LATINA'], code: 'IT', location: [41.9028, 12.4964] },
+  { keywords: ['ROME', 'ROMA', 'LATINA', 'APRILIA'], code: 'IT', location: [41.9028, 12.4964] },
   { keywords: ['SYDNEY', 'PARRAMATTA', 'BLACKTOWN'], code: 'AU', location: [-33.8688, 151.2093] },
   { keywords: ['MELBOURNE'], code: 'AU', location: [-37.8136, 144.9631] },
   { keywords: ['BRISBANE', 'GOLD COAST'], code: 'AU', location: [-27.4705, 153.026] },
   { keywords: ['PERTH'], code: 'AU', location: [-31.9505, 115.8605] },
   { keywords: ['ADELAIDE'], code: 'AU', location: [-34.9285, 138.6007] },
-  { keywords: ['CANBERRA'], code: 'AU', location: [-35.2809, 149.13] },
+  { keywords: ['CANBERRA', 'WOOLGOOLGA', 'COFFS HARBOUR'], code: 'AU', location: [-35.2809, 149.13] },
   { keywords: ['AUCKLAND'], code: 'NZ', location: [-36.8485, 174.7633] },
   { keywords: ['WELLINGTON'], code: 'NZ', location: [-41.2866, 174.7756] },
   { keywords: ['CHRISTCHURCH'], code: 'NZ', location: [-43.532, 172.6306] },
-  { keywords: ['HAMILTON', 'TAURANGA'], code: 'NZ', location: [-37.787, 175.2793] },
+  { keywords: ['HAMILTON', 'TAURANGA', 'HASTINGS'], code: 'NZ', location: [-37.787, 175.2793] },
   { keywords: ['KUALA LUMPUR', 'SELANGOR', 'KLANG', 'PENANG', 'JOHOR', 'IPOH', 'MALAYSIA'], code: 'MY', location: [3.139, 101.6869] },
   { keywords: ['SINGAPORE'], code: 'SG', location: [1.3521, 103.8198] },
   { keywords: ['FRANKFURT'], code: 'DE', location: [50.1109, 8.6821] },
   { keywords: ['BERLIN'], code: 'DE', location: [52.52, 13.405] },
   { keywords: ['MUNICH', 'MÜNCHEN'], code: 'DE', location: [48.1351, 11.582] },
-  { keywords: ['HAMBURG', 'COLOGNE', 'STUTTGART'], code: 'DE', location: [53.5511, 9.9937] },
+  { keywords: ['HAMBURG', 'COLOGNE', 'STUTTGART', 'DORTMUND'], code: 'DE', location: [53.5511, 9.9937] },
   { keywords: ['VIENNA', 'WIEN'], code: 'AT', location: [48.2082, 16.3738] },
   { keywords: ['PARIS'], code: 'FR', location: [48.8566, 2.3522] },
   { keywords: ['MADRID'], code: 'ES', location: [40.4168, -3.7038] },
-  { keywords: ['BARCELONA', 'VALENCIA'], code: 'ES', location: [41.3874, 2.1686] },
+  { keywords: ['BARCELONA', 'VALENCIA', 'LOGROÑO'], code: 'ES', location: [41.3874, 2.1686] },
   { keywords: ['LISBON', 'PORTUGAL', 'PORTO'], code: 'PT', location: [38.7223, -9.1393] },
   { keywords: ['ATHENS'], code: 'GR', location: [37.9838, 23.7275] },
   { keywords: ['NICOSIA', 'LIMASSOL', 'CYPRUS'], code: 'CY', location: [35.1856, 33.3823] },
@@ -186,7 +167,12 @@ function getCountryNameEntries(): Array<[string, string]> {
 
 function extractCoordinatesFromMapUrl(input?: string | null): [number, number] | null {
   if (!input || typeof input !== 'string') return null
-  const text = decodeURIComponent(input.trim())
+  let text = input.trim()
+  try {
+    text = decodeURIComponent(text)
+  } catch {
+    // Ignore malformed URI sequences
+  }
 
   const atMatch = text.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/)
   if (atMatch) {
@@ -218,6 +204,8 @@ function inferCountryCode(
   isInternational: boolean,
   coords?: [number, number] | null,
 ): string {
+  if (!isInternational) return 'IN'
+
   const haystack = `${branch.name || ''} ${branch.line1 || ''} ${branch.line2 || ''}`.toUpperCase()
   if (/\b(CANADA|ONTARIO|ALBERTA|CALGARY|TORONTO|OTTAWA|WINNIPEG|MONTREAL|EDMONTON|SURREY|NOVA SCOTIA)\b/.test(haystack)) {
     return 'CA'
@@ -240,7 +228,7 @@ function inferCountryCode(
   }
 
   if (coords) {
-    let bestCode = isInternational ? 'GB' : 'IN'
+    let bestCode = 'GB'
     let bestDist = Infinity
     for (const [code, [cLat, cLng]] of Object.entries(COUNTRY_COORDINATES)) {
       const dist = Math.hypot(coords[0] - cLat, coords[1] - cLng)
@@ -252,7 +240,43 @@ function inferCountryCode(
     return bestCode
   }
 
-  return isInternational ? 'GB' : 'IN'
+  return 'GB'
+}
+
+const GOLDEN_ANGLE = 2.399963229728653 // 137.507764° in radians
+
+/**
+ * Applies a subtle deterministic golden-angle spiral offset ONLY when multiple
+ * branches resolve to within 0.14° of the exact same coordinate (e.g. several
+ * branches inside the same city), preventing dots from stacking invisibly on one pixel.
+ */
+function spreadCoLocatedMarkers(markers: FlagGlobeMarker[]): FlagGlobeMarker[] {
+  const buckets = new Map<string, number>()
+
+  return markers.map((marker) => {
+    const loc = marker.location ?? COUNTRY_COORDINATES[marker.code]
+    if (!loc) return marker
+
+    // Bucket into ~0.16° cells
+    const cellKey = `${Math.round(loc[0] / 0.16)},${Math.round(loc[1] / 0.16)}`
+    const seenIndex = buckets.get(cellKey) ?? 0
+    buckets.set(cellKey, seenIndex + 1)
+
+    if (seenIndex === 0) {
+      return { ...marker, location: loc }
+    }
+
+    const radius = 0.22 * Math.sqrt(seenIndex)
+    const angle = seenIndex * GOLDEN_ANGLE
+    const cosLat = Math.max(0.25, Math.cos((loc[0] * Math.PI) / 180))
+    const offsetLat = Math.max(-85, Math.min(85, loc[0] + radius * Math.sin(angle)))
+    const offsetLng = loc[1] + (radius * Math.cos(angle)) / cosLat
+
+    return {
+      ...marker,
+      location: [Number(offsetLat.toFixed(4)), Number(offsetLng.toFixed(4))],
+    }
+  })
 }
 
 export function resolveBranchGlobeMarkers(params: {
@@ -270,30 +294,48 @@ export function resolveBranchGlobeMarkers(params: {
       ? params.internationalBranches
       : DEFAULT_INTERNATIONAL_BRANCHES
 
-  // Group India (Head Branch + National Branches) into the prominent golden India hub badge
-  // matching the reference map, while plotting every international branch as an individual golden beacon dot.
-  const indiaTotalCount = 1 + natList.length
-  const markers: FlagGlobeMarker[] = [
+  const rawMarkers: FlagGlobeMarker[] = [
     {
       id: DEFAULT_HEAD_BRANCH.id,
       code: 'IN',
-      location: [23.5, 78.9], // Centered cleanly over India so the hub badge & "INDIA" caption sit balanced on the subcontinent
-      label: `${params.headBranchTitle?.trim() || DEFAULT_HEAD_BRANCH.name} and ${natList.length} branches across India`,
-      count: indiaTotalCount,
-      sublabel: 'INDIA',
+      location:
+        extractCoordinatesFromMapUrl(params.headBranchMapIframe) ?? DEFAULT_HEAD_BRANCH.location,
+      label: params.headBranchTitle?.trim() || DEFAULT_HEAD_BRANCH.name,
     },
   ]
 
+  // 1. Plot every Indian national branch individually across India (no numbers / no hub grouping)
+  natList.forEach((branch, index) => {
+    const haystack = `${branch.name || ''} ${branch.line1 || ''} ${branch.line2 || ''} ${branch.mapLink || ''}`.toUpperCase()
+    const urlCoords = extractCoordinatesFromMapUrl(branch.mapLink)
+    const location =
+      urlCoords ??
+      resolveIndianAddressCoordinates(haystack) ??
+      [31.1471, 75.3412] // Punjab fallback centroid for ANM national branches
+
+    rawMarkers.push({
+      id: branch.id ? `nat-${branch.id}` : `nat-${index}`,
+      code: 'IN',
+      location,
+      label: branch.name,
+    })
+  })
+
+  // 2. Plot every international branch individually across the world
   intlList.forEach((branch, index) => {
-    const haystack = `${branch.name || ''} ${branch.line1 || ''} ${branch.line2 || ''}`.toUpperCase()
-    const matched = KNOWN_BRANCH_LOCATIONS.find((entry) =>
+    const haystack = `${branch.name || ''} ${branch.line1 || ''} ${branch.line2 || ''} ${branch.mapLink || ''}`.toUpperCase()
+    const matched = KNOWN_INTERNATIONAL_LOCATIONS.find((entry) =>
       entry.keywords.some((kw) => haystack.includes(kw)),
     )
     const urlCoords = extractCoordinatesFromMapUrl(branch.mapLink)
     const code = matched?.code ?? inferCountryCode(branch, true, urlCoords)
-    const location = urlCoords ?? matched?.location ?? COUNTRY_COORDINATES[code]
+    const location =
+      urlCoords ??
+      matched?.location ??
+      (code === 'IN' ? resolveIndianAddressCoordinates(haystack) : null) ??
+      COUNTRY_COORDINATES[code]
 
-    markers.push({
+    rawMarkers.push({
       id: branch.id ? `intl-${branch.id}` : `intl-${index}`,
       code,
       location,
@@ -301,7 +343,7 @@ export function resolveBranchGlobeMarkers(params: {
     })
   })
 
-  return markers
+  return spreadCoLocatedMarkers(rawMarkers)
 }
 
 export function computeBranchSummaryStats(params: {
@@ -320,7 +362,7 @@ export function computeBranchSummaryStats(params: {
   const countries = new Set<string>(['IN'])
   for (const branch of intlList) {
     const haystack = `${branch.name || ''} ${branch.line1 || ''} ${branch.line2 || ''}`.toUpperCase()
-    const matched = KNOWN_BRANCH_LOCATIONS.find((entry) =>
+    const matched = KNOWN_INTERNATIONAL_LOCATIONS.find((entry) =>
       entry.keywords.some((kw) => haystack.includes(kw)),
     )
     const urlCoords = extractCoordinatesFromMapUrl(branch.mapLink)

@@ -11,6 +11,7 @@ export interface ProductItem {
   imageFallback?: string | null
   originalPrice: number
   salePrice: number
+  shippingFee?: number | null
   rating?: number | null
   description?: string | null
   detailedDescription?: string | null
@@ -44,6 +45,7 @@ export interface CartItem {
   category?: string
   image: string
   price: number
+  shippingFee: number
   originalPrice?: number
   quantity: number
 }
@@ -66,6 +68,7 @@ export interface OrderItem {
   slug?: string
   quantity: number
   unitPrice: number
+  shippingFee?: number
   totalPrice: number
   image?: string
 }

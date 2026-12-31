@@ -17,6 +17,7 @@ export const CartDrawer: React.FC = () => {
     removeItem,
     itemCount,
     subtotal,
+    shippingFee,
     totalAmount,
   } = useCart()
 
@@ -145,6 +146,11 @@ export const CartDrawer: React.FC = () => {
                           </span>
                         )}
                       </div>
+                      {Number(item.shippingFee) > 0 && (
+                        <p className="font-poppins text-[11px] text-slate-500 mt-0.5">
+                          + ₹{Number(item.shippingFee)}.00 shipping each
+                        </p>
+                      )}
 
                       {/* Quantity Controls & Remove */}
                       <div className="flex items-center justify-between mt-3">
@@ -193,6 +199,12 @@ export const CartDrawer: React.FC = () => {
                     <span>Subtotal</span>
                     <span className="font-semibold text-slate-800">₹{subtotal}.00</span>
                   </div>
+                  {shippingFee > 0 && (
+                    <div className="flex justify-between">
+                      <span>Shipping</span>
+                      <span className="font-semibold text-slate-800">₹{shippingFee}.00</span>
+                    </div>
+                  )}
                   <div className="pt-2 border-t border-slate-200 flex justify-between text-base font-bold text-[#003471]">
                     <span>Total Payable</span>
                     <span>₹{totalAmount}.00</span>

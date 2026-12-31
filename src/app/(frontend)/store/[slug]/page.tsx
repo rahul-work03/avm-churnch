@@ -21,6 +21,7 @@ const DEFAULT_PRODUCTS: Record<string, ProductItem> = {
     imageFallback: '/store/book_abhishikth_geeton_ki_mala.png',
     originalPrice: 250,
     salePrice: 199,
+    shippingFee: 0,
     rating: 4,
     amazonUrl: 'https://amzn.in/d/0j2LQP4E',
     description:
@@ -43,6 +44,7 @@ const DEFAULT_PRODUCTS: Record<string, ProductItem> = {
     imageFallback: '/store/book_sanatan_parameswar_kaun_hai.png',
     originalPrice: 250,
     salePrice: 199,
+    shippingFee: 0,
     rating: 4,
     amazonUrl: 'https://amzn.in/d/0eKR3CnU',
     description:

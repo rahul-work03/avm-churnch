@@ -20,6 +20,15 @@ export const Testimonials: CollectionConfig = {
     useAsTitle: 'person',
   },
   hooks: {
+    beforeRead: [
+      ({ doc }) => {
+        if (!doc) return doc
+        return {
+          ...doc,
+          showDetailImage: doc.showDetailImage ?? true,
+        }
+      },
+    ],
     afterChange: [revalidateTestimonial],
     afterDelete: [revalidateTestimonialDelete],
   },
@@ -69,6 +78,16 @@ export const Testimonials: CollectionConfig = {
       label: 'Fallback Image URL/Path',
       admin: {
         description: 'Optional path like /figma-assets/... if no media upload is provided.',
+      },
+    },
+    {
+      name: 'showDetailImage',
+      type: 'checkbox',
+      label: 'Display Hero Image on Testimony Detail Page',
+      defaultValue: true,
+      admin: {
+        description:
+          'Enabled by default. Uncheck to hide the hero image on this testimony’s detail page (/testimonials/[slug]) while keeping its card image on the Testimonials listing page.',
       },
     },
     {

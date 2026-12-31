@@ -706,6 +706,7 @@ export interface StoreOrderItemSummary {
   title: string
   quantity: number
   unitPrice: number
+  shippingFee?: number
   totalPrice: number
 }
 
@@ -721,13 +722,20 @@ export interface StoreOrderEmailData {
   pincode: string
   deliveryNotes?: string
   items: StoreOrderItemSummary[]
+  subtotalAmount?: number
+  shippingAmount?: number
   totalAmount: number
   paymentId?: string
   paymentStatus?: string
   orderDate?: string
 }
 
-function renderOrderItemsTable(items: StoreOrderItemSummary[]): string {
+function renderOrderItemsTable(
+  items: StoreOrderItemSummary[],
+  subtotalAmount?: number,
+  shippingAmount?: number,
+  totalAmount?: number
+): string {
   const rows = items
     .map(
       (it) => `
@@ -749,6 +757,35 @@ function renderOrderItemsTable(items: StoreOrderItemSummary[]): string {
     )
     .join('')
 
+  const hasShipping = Number(shippingAmount) > 0
+  const resolvedSubtotal =
+    subtotalAmount !== undefined
+      ? subtotalAmount
+      : items.reduce((sum, it) => sum + (Number(it.totalPrice) || 0), 0)
+
+  const summaryFooter = hasShipping
+    ? `
+      <tfoot>
+        <tr style="background-color: #fafbfc; border-top: 2px solid #e2e8f0;">
+          <td colspan="3" style="padding: 8px 12px; font-size: 12px; font-weight: 600; color: #64748b; text-align: right;">Subtotal</td>
+          <td style="padding: 8px 12px; font-size: 13px; font-weight: 600; color: #1e293b; text-align: right;">₹${resolvedSubtotal}.00</td>
+        </tr>
+        <tr style="background-color: #fafbfc;">
+          <td colspan="3" style="padding: 6px 12px; font-size: 12px; font-weight: 600; color: #64748b; text-align: right;">Shipping</td>
+          <td style="padding: 6px 12px; font-size: 13px; font-weight: 600; color: #1e293b; text-align: right;">₹${Number(shippingAmount)}.00</td>
+        </tr>
+        ${
+          totalAmount !== undefined
+            ? `<tr style="background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+                <td colspan="3" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #003471; text-align: right;">Total Paid</td>
+                <td style="padding: 10px 12px; font-size: 14px; font-weight: 800; color: #003471; text-align: right;">₹${totalAmount}.00</td>
+              </tr>`
+            : ''
+        }
+      </tfoot>
+    `
+    : ''
+
   return `
     <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
       <thead>
@@ -762,6 +799,7 @@ function renderOrderItemsTable(items: StoreOrderItemSummary[]): string {
       <tbody>
         ${rows}
       </tbody>
+      ${summaryFooter}
     </table>
   `
 }
@@ -806,7 +844,12 @@ export function renderStoreOrderCustomerEmail(data: StoreOrderEmailData): {
     renderFieldRow('Instamojo Ref', data.paymentId || 'Verified'),
   ].join('')
 
-  const itemsHtml = renderOrderItemsTable(data.items)
+  const itemsHtml = renderOrderItemsTable(
+    data.items,
+    data.subtotalAmount,
+    data.shippingAmount,
+    data.totalAmount
+  )
 
   const cardsHtml = [
     renderCard('Ordered Items Summary', '📚', `<tr><td colspan="2" style="padding: 0;">${itemsHtml}</td></tr>`),
@@ -843,6 +886,11 @@ export function renderStoreOrderCustomerEmail(data: StoreOrderEmailData): {
     .map((it) => `- ${it.title} x ${it.quantity} = ₹${it.totalPrice}.00`)
     .join('\n')
 
+  const customerShippingLine =
+    Number(data.shippingAmount) > 0
+      ? `Subtotal: ₹${data.subtotalAmount ?? data.items.reduce((s, i) => s + i.totalPrice, 0)}.00\nShipping: ₹${Number(data.shippingAmount)}.00\n`
+      : ''
+
   const text = `
 === ORDER CONFIRMATION: ANKUR NARULA MINISTRIES ===
 Order Number: ${data.orderNumber}
@@ -853,7 +901,7 @@ Payment ID: ${data.paymentId || 'Instamojo'}
 
 ITEMS ORDERED:
 ${textItems}
-Total Paid: ₹${data.totalAmount}.00
+${customerShippingLine}Total Paid: ₹${data.totalAmount}.00
 
 SHIPPING ADDRESS:
 ${data.shippingAddress}
@@ -908,7 +956,12 @@ export function renderStoreOrderAdminEmail(data: StoreOrderEmailData): {
     renderFieldRow('Payment Status', 'PAID (CREDITED)', 'success'),
   ].join('')
 
-  const itemsHtml = renderOrderItemsTable(data.items)
+  const itemsHtml = renderOrderItemsTable(
+    data.items,
+    data.subtotalAmount,
+    data.shippingAmount,
+    data.totalAmount
+  )
 
   const cardsHtml = [
     renderCard('Items to Dispatch & Pack', '📦', `<tr><td colspan="2" style="padding: 0;">${itemsHtml}</td></tr>`),
@@ -944,13 +997,18 @@ export function renderStoreOrderAdminEmail(data: StoreOrderEmailData): {
     .map((it) => `- ${it.title} (Qty: ${it.quantity}) - ₹${it.totalPrice}.00`)
     .join('\n')
 
+  const adminShippingLine =
+    Number(data.shippingAmount) > 0
+      ? `\nSubtotal: ₹${data.subtotalAmount ?? data.items.reduce((s, i) => s + i.totalPrice, 0)}.00 | Shipping: ₹${Number(data.shippingAmount)}.00`
+      : ''
+
   const text = `
 === NEW STORE ORDER RECEIVED FOR DISPATCH ===
 Order ID: ${data.orderNumber}
 Customer: ${data.customerName}
 Phone: ${data.customerPhone}
 Email: ${data.customerEmail}
-Amount Paid: ₹${data.totalAmount}.00 (Instamojo Ref: ${data.paymentId || 'N/A'})
+Amount Paid: ₹${data.totalAmount}.00 (Instamojo Ref: ${data.paymentId || 'N/A'})${adminShippingLine}
 
 PACKING LIST:
 ${textItems}

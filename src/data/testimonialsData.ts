@@ -9,6 +9,7 @@ export interface Testimony {
   fullStory: string
   image?: any
   imageFallback?: string | null
+  showDetailImage?: boolean | null
   category: string
   verse?: string | null
   isFeatured?: boolean | null

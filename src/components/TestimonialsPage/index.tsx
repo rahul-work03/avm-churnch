@@ -96,7 +96,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
           <div className="flex-initial self-center max-w-[80%] sm:max-w-none px-2 sm:px-4 md:px-8 text-center">
             <TextWordReveal
               as="h1"
-              className="text-base sm:text-2xl md:text-3xl lg:text-[34px] font-bold text-[#003471] tracking-tight justify-center uppercase leading-tight line-clamp-2"
+              className="text-base sm:text-2xl md:text-3xl lg:text-[34px] font-bold text-[#122f4a] tracking-tight justify-center uppercase leading-tight line-clamp-2"
             >
               {headerTitle}
             </TextWordReveal>
@@ -143,11 +143,11 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                 transition={{ duration: 0.3 }}
                 className="h-full"
               >
-                <div className="h-full bg-[#003471] rounded-[12px] sm:rounded-[16px] overflow-hidden shadow-[0px_8px_20px_rgba(0,52,113,0.12)] hover:shadow-2xl transition-all duration-300 flex flex-row items-stretch group border border-[#002855]">
+                <div className="h-full bg-[#122f4a] rounded-[12px] sm:rounded-[16px] overflow-hidden shadow-[0px_8px_20px_rgba(18,47,74,0.14)] hover:shadow-2xl transition-all duration-300 flex flex-row items-stretch group border border-white/10">
                   {/* Left Side: Miracle Image Poster */}
                   <Link
                     href={`/testimonials/${item.slug}`}
-                    className="relative w-[38%] sm:w-[42%] md:w-[45%] lg:w-[42%] self-stretch min-h-[160px] sm:min-h-[240px] shrink-0 bg-[#001f42] block overflow-hidden"
+                    className="relative w-[38%] sm:w-[42%] md:w-[45%] lg:w-[42%] self-stretch min-h-[160px] sm:min-h-[240px] shrink-0 bg-[#0c2238] block overflow-hidden"
                   >
                     <Image
                       src={imageUrl}
@@ -170,7 +170,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                     <div className="pt-1 sm:pt-2">
                       <Link
                         href={`/testimonials/${item.slug}`}
-                        className="w-full sm:w-auto bg-[#efbf04] hover:bg-[#dfaf00] text-[#003471] font-poppins font-bold text-[10px] xs:text-[11px] sm:text-[13px] px-3 sm:px-5 py-2 sm:py-2.5 rounded-[6px] sm:rounded-[8px] uppercase tracking-wider inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-md hover:shadow-lg cursor-pointer group-hover:bg-[#f3c81a] text-center"
+                        className="w-full sm:w-auto bg-[#efbf04] hover:bg-[#dfaf00] text-[#0b0c1c] font-poppins font-bold text-[10px] xs:text-[11px] sm:text-[13px] px-3 sm:px-5 py-2 sm:py-2.5 rounded-[6px] sm:rounded-[8px] uppercase tracking-wider inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-md hover:shadow-lg cursor-pointer group-hover:bg-[#f3c81a] text-center"
                       >
                         <span>READ FULL TESTIMONY</span>
                         <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 hidden xs:inline-block" />
@@ -196,13 +196,13 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="w-12 h-12 rounded-full bg-[#003471]/5 text-[#003471] flex items-center justify-center mx-auto"
+            className="w-12 h-12 rounded-full bg-[#122f4a]/5 text-[#122f4a] flex items-center justify-center mx-auto"
           >
             <Sparkles className="w-6 h-6 text-[#efbf04]" />
           </motion.div>
           <TextWordReveal
             as="h2"
-            className="text-xl sm:text-2xl font-bold text-[#003471] justify-center"
+            className="text-xl sm:text-2xl font-bold text-[#122f4a] justify-center"
           >
             {ctaTitle}
           </TextWordReveal>
@@ -217,7 +217,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
               <Link
                 href={ctaButton1Url}
-                className="w-full sm:w-auto px-7 py-3 rounded-lg bg-[#003471] hover:bg-[#002552] text-white font-medium text-sm transition text-center shadow-md hover:shadow-lg inline-block"
+                className="w-full sm:w-auto px-7 py-3 rounded-lg bg-[#122f4a] hover:bg-[#0c2238] text-white font-medium text-sm transition text-center shadow-md hover:shadow-lg inline-block"
               >
                 {ctaButton1Label}
               </Link>
@@ -244,7 +244,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({
                       href={sanitizedTel}
                       whileHover={{ scale: 1.02, y: -1 }}
                       whileTap={{ scale: 0.98 }}
-                      className="w-full max-w-[260px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-[#efbf04] text-[#003471] hover:text-[#00224d] font-poppins font-semibold text-xs sm:text-[13px] shadow-2xs hover:shadow-md transition-all group cursor-pointer"
+                      className="w-full max-w-[260px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-[#efbf04] text-[#122f4a] hover:text-[#0c2238] font-poppins font-semibold text-xs sm:text-[13px] shadow-2xs hover:shadow-md transition-all group cursor-pointer"
                       title={`Call ${num}`}
                       aria-label={`Call testimony line ${num}`}
                     >

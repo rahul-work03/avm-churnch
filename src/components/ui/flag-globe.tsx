@@ -1008,8 +1008,8 @@ export function FlagGlobe({
                       )}
                     </div>
                   ) : (
-                    <div className="flex h-4 w-4 sm:h-[18px] sm:w-[18px] items-center justify-center rounded-full bg-[#e8b423]/32">
-                      <span className="block h-2 w-2 sm:h-[9px] sm:w-[9px] rounded-full bg-[#e3a619] ring-[1.5px] ring-white shadow-[0_1px_4px_rgba(180,125,0,0.38)]" />
+                    <div className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-[#e8b423]/30">
+                      <span className="block h-[7px] w-[7px] sm:h-2 sm:w-2 rounded-full bg-[#e3a619] ring-[1.5px] ring-white shadow-[0_1px_4px_rgba(180,125,0,0.38)]" />
                     </div>
                   )}
                 </div>

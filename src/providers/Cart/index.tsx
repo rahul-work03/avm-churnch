@@ -14,6 +14,7 @@ interface CartContextType {
   addItem: (product: ProductItem, quantity?: number, options?: AddItemOptions) => void
   removeItem: (id: string | number) => void
   updateQuantity: (id: string | number, quantity: number) => void
+  syncCatalogProducts: (catalogProducts: ProductItem[]) => void
   clearCart: () => void
   isCartOpen: boolean
   openCart: () => void
@@ -60,6 +61,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
               deduplicated.push({
                 ...raw,
                 id: normalizedId,
+                shippingFee: Math.max(0, Number(raw.shippingFee) || 0),
                 quantity: Math.max(1, Math.floor(Number(raw.quantity) || 1)),
               })
             }
@@ -156,6 +158,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...existing,
             quantity: newQuantity,
             price: Number(product.salePrice) || existing.price,
+            shippingFee:
+              product.shippingFee !== undefined && product.shippingFee !== null
+                ? Math.max(0, Number(product.shippingFee) || 0)
+                : Math.max(0, Number(existing.shippingFee) || 0),
             image: resolvedImage || existing.image,
           }
           return updated
@@ -168,6 +174,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           category: product.category || 'Spiritual Book',
           image: resolvedImage,
           price: Number(product.salePrice) || 0,
+          shippingFee: Math.max(0, Number(product.shippingFee) || 0),
           originalPrice: Number(product.originalPrice) || Number(product.salePrice) || 0,
           quantity: sanitizedQty,
         }
@@ -183,6 +190,36 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   )
 
+  const syncCatalogProducts = useCallback((catalogProducts: ProductItem[]) => {
+    if (!Array.isArray(catalogProducts) || catalogProducts.length === 0) return
+
+    setItems((prevItems) => {
+      if (prevItems.length === 0) return prevItems
+      let changed = false
+      const nextItems = prevItems.map((item) => {
+        const match = catalogProducts.find(
+          (p) =>
+            (p.slug && item.slug && p.slug === item.slug) ||
+            String(p.id) === String(item.id)
+        )
+        if (!match) return item
+
+        const nextPrice = Number(match.salePrice) || item.price
+        const nextShipping = Math.max(0, Number(match.shippingFee) || 0)
+        if (nextPrice !== item.price || nextShipping !== (Number(item.shippingFee) || 0)) {
+          changed = true
+          return {
+            ...item,
+            price: nextPrice,
+            shippingFee: nextShipping,
+          }
+        }
+        return item
+      })
+      return changed ? nextItems : prevItems
+    })
+  }, [])
+
   const itemCount = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items]
@@ -193,8 +230,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [items]
   )
 
-  // Free standard shipping across India
-  const shippingFee = 0
+  const shippingFee = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + Math.max(0, Number(item.shippingFee) || 0) * item.quantity,
+        0
+      ),
+    [items]
+  )
 
   const totalAmount = useMemo(() => subtotal + shippingFee, [subtotal, shippingFee])
 
@@ -205,6 +248,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addItem,
         removeItem,
         updateQuantity,
+        syncCatalogProducts,
         clearCart,
         isCartOpen,
         openCart,

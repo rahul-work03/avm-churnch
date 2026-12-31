@@ -828,6 +828,10 @@ export interface Testimonial {
    * Optional path like /figma-assets/... if no media upload is provided.
    */
   imageFallback?: string | null;
+  /**
+   * Enabled by default. Uncheck to hide the hero image on this testimony’s detail page (/testimonials/[slug]) while keeping its card image on the Testimonials listing page.
+   */
+  showDetailImage?: boolean | null;
   hindiHeadline: string;
   englishHeadline: string;
   shortDescription: string;
@@ -944,6 +948,10 @@ export interface Product {
   imageFallback?: string | null;
   originalPrice: number;
   salePrice: number;
+  /**
+   * Mandatory per-unit shipping charge in ₹ (set 0 for no extra shipping charge). Temporary until delivery provider integration.
+   */
+  shippingFee: number;
   rating?: number | null;
   description: string;
   /**
@@ -995,6 +1003,7 @@ export interface Order {
         productId?: string | null;
         quantity: number;
         unitPrice: number;
+        shippingFee?: number | null;
         totalPrice: number;
         image?: string | null;
         id?: string | null;
@@ -1003,6 +1012,8 @@ export interface Order {
   productTitle?: string | null;
   quantity?: number | null;
   unitPrice?: number | null;
+  subtotalAmount?: number | null;
+  shippingAmount?: number | null;
   totalAmount: number;
   customerName: string;
   customerPhone: string;
@@ -1531,6 +1542,7 @@ export interface TestimonialsSelect<T extends boolean = true> {
   category?: T;
   image?: T;
   imageFallback?: T;
+  showDetailImage?: T;
   hindiHeadline?: T;
   englishHeadline?: T;
   shortDescription?: T;
@@ -1622,6 +1634,7 @@ export interface ProductsSelect<T extends boolean = true> {
   imageFallback?: T;
   originalPrice?: T;
   salePrice?: T;
+  shippingFee?: T;
   rating?: T;
   description?: T;
   detailedDescription?: T;
@@ -1661,6 +1674,7 @@ export interface OrdersSelect<T extends boolean = true> {
         productId?: T;
         quantity?: T;
         unitPrice?: T;
+        shippingFee?: T;
         totalPrice?: T;
         image?: T;
         id?: T;
@@ -1668,6 +1682,8 @@ export interface OrdersSelect<T extends boolean = true> {
   productTitle?: T;
   quantity?: T;
   unitPrice?: T;
+  subtotalAmount?: T;
+  shippingAmount?: T;
   totalAmount?: T;
   customerName?: T;
   customerPhone?: T;
@@ -2830,6 +2846,10 @@ export interface TestimonialsPage {
   id: number;
   headerTitle?: string | null;
   headerSubtitle?: string | null;
+  /**
+   * Enabled by default. Uncheck to globally hide hero images across all individual /testimonials/[slug] detail pages while keeping card images on the main Testimonials listing page.
+   */
+  showDetailHeroImages?: boolean | null;
   ctaTitle?: string | null;
   ctaQuote?: string | null;
   ctaButton1Label?: string | null;
@@ -3742,6 +3762,7 @@ export interface GalleryPageSelect<T extends boolean = true> {
 export interface TestimonialsPageSelect<T extends boolean = true> {
   headerTitle?: T;
   headerSubtitle?: T;
+  showDetailHeroImages?: T;
   ctaTitle?: T;
   ctaQuote?: T;
   ctaButton1Label?: T;
